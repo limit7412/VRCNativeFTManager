@@ -56,6 +56,13 @@ namespace NativeFTManager.UseCase
                     if (primary.convertArkitToUnifiedExpressions)
                     {
                         GeneratorAccess.EnableUnifiedExpressionsOutput(avatarRoot);
+
+                        // 「UE専用シェイプキーを追加で生成する」は、Generatorの同じ設定をオンにして任せる。
+                        // GeneratorはUE名を出すときにしかUE専用シェイプキーを作らないので、出力名を切り替えた後に置く
+                        if (primary.generateUnifiedExpressionsOnlyShapes)
+                        {
+                            GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(avatarRoot);
+                        }
                     }
                 }
 
