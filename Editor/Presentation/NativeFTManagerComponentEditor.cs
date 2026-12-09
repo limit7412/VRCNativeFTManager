@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditorInternal;
 using UnityEngine;
 using nadena.dev.ndmf.ui;
+using VRC.SDK3.Avatars.Components;
 using NativeFTManager.Domain;
 using NativeFTManager.Infra;
 using NativeFTManager.UseCase;
@@ -36,6 +37,31 @@ namespace NativeFTManager.Presentation
             "prop.custom_correction.mode.limit_min",
         };
 
+        /// <summary>目の可動域の向きの表示名。並びはEyeLookDirectionの宣言順に一致させる</summary>
+        internal static readonly IReadOnlyList<string> EyeLookDirectionLabelKeys = new[]
+        {
+            "inspector.eye_look_range.direction.up",
+            "inspector.eye_look_range.direction.down",
+            "inspector.eye_look_range.direction.left",
+            "inspector.eye_look_range.direction.right",
+        };
+
+        /// <summary>目の可動域の角度のフィールド名。並びはEyeLookDirectionの宣言順に一致させる</summary>
+        private static readonly string[] EyeLookRangeAngleFields =
+        {
+            nameof(EyeLookRangeSettings.up),
+            nameof(EyeLookRangeSettings.down),
+            nameof(EyeLookRangeSettings.left),
+            nameof(EyeLookRangeSettings.right),
+        };
+
+        /// <summary>十字に並べる入力欄1つの幅の上限と、欄どうしの間隔</summary>
+        private const float EyeLookRangeCellMaxWidth = 120f;
+
+        private const float EyeLookRangeCellSpacing = 8f;
+
+        private static GUIStyle _centeredLabelStyle;
+
         private SerializedProperty _lerpSpeed;
         private SerializedProperty _excludedSetNames;
         private SerializedProperty _setUseAllTrackingKeys;
@@ -50,6 +76,7 @@ namespace NativeFTManager.Presentation
         private SerializedProperty _customCorrections;
         private SerializedProperty _faceEmoSuppression;
         private SerializedProperty _sensitivity;
+        private SerializedProperty _eyeLookRange;
         private SerializedProperty _menuMode;
 
         /// <summary>追加パラメーターの一覧。追加の操作を差し替えるため、標準の配列表示の代わりに使う</summary>
@@ -83,12 +110,20 @@ namespace NativeFTManager.Presentation
             _customCorrections = serializedObject.FindProperty(nameof(NativeFTManagerComponent.customCorrections));
             _faceEmoSuppression = serializedObject.FindProperty(nameof(NativeFTManagerComponent.faceEmoSuppression));
             _sensitivity = serializedObject.FindProperty(nameof(NativeFTManagerComponent.sensitivity));
+            _eyeLookRange = serializedObject.FindProperty(nameof(NativeFTManagerComponent.eyeLookRange));
             _menuMode = serializedObject.FindProperty(nameof(NativeFTManagerComponent.menuMode));
         }
 
         private void OnDisable()
         {
             UpdateCheck.ResultChanged -= Repaint;
+
+            // 目の可動域のプレビューは、コンポーネントを選んでいるあいだだけ出す
+            foreach (var selected in targets)
+            {
+                EyeLookRangePreview.Clear(selected as NativeFTManagerComponent);
+            }
+
             _extraParameterList = null;
             _customCorrectionList = null;
         }
@@ -148,6 +183,9 @@ namespace NativeFTManager.Presentation
                 EditorGUILayout.PropertyField(_visemeDampenAmount, G("inspector.viseme_dampen_amount"));
                 EditorGUI.indentLevel--;
             }
+
+            EditorGUILayout.Space();
+            DrawEyeLookRange();
 
             EditorGUILayout.Space();
             DrawFaceEmoSuppression();
@@ -502,6 +540,242 @@ namespace NativeFTManager.Presentation
                 G("inspector.sensitivity.saved"));
             EditorGUILayout.HelpBox(S("inspector.sensitivity.description"), MessageType.Info);
             EditorGUI.indentLevel--;
+        }
+
+        /// <summary>
+        /// 目の可動域の上書き。上下左右の角度の入力欄は、目が動く向きに合わせて十字に並べる。
+        /// 左右はアバター自身から見た向きで、DescriptorのLooking LeftとLooking Rightに対応する。
+        /// 向きの確認はシーンビューのNDMFプレビューで行う
+        /// </summary>
+        private void DrawEyeLookRange()
+        {
+            EditorGUILayout.LabelField(S("inspector.section.eye_look_range"), EditorStyles.boldLabel);
+
+            var enabled = _eyeLookRange.FindPropertyRelative(nameof(EyeLookRangeSettings.enabled));
+            var initialized = _eyeLookRange.FindPropertyRelative(nameof(EyeLookRangeSettings.initialized));
+            var angles = EyeLookRangeAngleFields.Select(field => _eyeLookRange.FindPropertyRelative(field)).ToArray();
+
+            // 複数選択のあいだは、アバターごとに値が違うのでDescriptorの値を読まない
+            var descriptor = _report != null ? _report.Descriptor : null;
+            var current = descriptor != null ? FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor) : null;
+
+            EditorGUI.BeginChangeCheck();
+
+            EditorGUI.BeginChangeCheck();
+            EditorGUILayout.PropertyField(enabled, G("inspector.eye_look_range.enabled"));
+            if (EditorGUI.EndChangeCheck() && enabled.boolValue && _report != null && !initialized.boolValue)
+            {
+                // 初めて有効にしたときは、今の可動域から調整を始められるようDescriptorの値を入れる
+                LoadEyeLookAngles(angles, current);
+                initialized.boolValue = true;
+            }
+
+            bool overriding = enabled.boolValue && !enabled.hasMultipleDifferentValues;
+            if (overriding && _report != null && _report.HasAvatar && !WillEyeLookBeEnabled(_report))
+            {
+                EditorGUILayout.HelpBox(
+                    S("diag." + DiagnosticCodes.EyeLookRangeNotApplied) + "\n"
+                    + S("diag." + DiagnosticCodes.EyeLookRangeNotApplied + ":description"),
+                    MessageType.Info);
+            }
+
+            DrawEyeLookAngleCross(angles, current, overriding);
+
+            if (overriding)
+            {
+                using (new EditorGUI.DisabledScope(current == null))
+                {
+                    if (GUILayout.Button(S("inspector.eye_look_range.load_current")))
+                    {
+                        LoadEyeLookAngles(angles, current);
+                    }
+                }
+            }
+
+            DrawEyeLookPreviewDirection(descriptor, angles, current, overriding);
+            EditorGUILayout.HelpBox(S("inspector.eye_look_range.description"), MessageType.Info);
+
+            if (EditorGUI.EndChangeCheck())
+            {
+                // プレビューは角度を毎フレーム読む。値を書き込んだ後でシーンビューを描き直す
+                EditorApplication.delayCall += SceneView.RepaintAll;
+            }
+        }
+
+        /// <summary>
+        /// ビルドで可動域を書き込む時点で、Eye Lookが有効か。
+        /// Eye Gaze Modeなどの補正（I-07）がEye Lookを有効にする場合は、補正後の状態で見る
+        /// </summary>
+        private static bool WillEyeLookBeEnabled(InspectUseCase.Report report)
+        {
+            if (report.EyeLookCorrection != null)
+            {
+                return report.EyeLookCorrection.After.Enabled;
+            }
+
+            var settings = FaceTrackingDescriptorAccess.ReadEyeLookSettings(report.Descriptor);
+            return settings != null && settings.Enabled;
+        }
+
+        /// <summary>
+        /// 4つの角度を、Descriptorの現在の回転角で置き換える。読めないときは0°を入れる
+        /// </summary>
+        private static void LoadEyeLookAngles(SerializedProperty[] angles, IReadOnlyList<float> current)
+        {
+            for (int i = 0; i < angles.Length; i++)
+            {
+                angles[i].floatValue = current != null ? EyeLookRangeSettings.ClampDegrees(current[i]) : 0f;
+            }
+        }
+
+        /// <summary>
+        /// 上下左右の角度の入力欄を十字に並べる。上書きが無効のあいだは、Descriptorの現在の値を入力できない欄で見せる
+        /// </summary>
+        private static void DrawEyeLookAngleCross(SerializedProperty[] angles, IReadOnlyList<float> current, bool overriding)
+        {
+            float line = EditorGUIUtility.singleLineHeight;
+            bool showCurrent = overriding && current != null;
+            float cellHeight = line * (showCurrent ? 3f : 2f) + EditorGUIUtility.standardVerticalSpacing;
+            const float padding = 6f;
+
+            var area = EditorGUI.IndentedRect(EditorGUILayout.GetControlRect(false, cellHeight * 3f + padding * 2f));
+            GUI.Box(area, GUIContent.none, EditorStyles.helpBox);
+
+            float cellWidth = Mathf.Min(
+                EyeLookRangeCellMaxWidth,
+                (area.width - padding * 2f - EyeLookRangeCellSpacing * 2f) / 3f);
+
+            // 列と行は、上を(1, 0)、左を(0, 1)、右を(2, 1)、下を(1, 2)に置く
+            DrawEyeLookAngleCell(area, 1, 0, cellWidth, cellHeight, EyeLookDirection.Up, angles, current, overriding);
+            DrawEyeLookAngleCell(area, 0, 1, cellWidth, cellHeight, EyeLookDirection.Left, angles, current, overriding);
+            DrawEyeLookAngleCell(area, 2, 1, cellWidth, cellHeight, EyeLookDirection.Right, angles, current, overriding);
+            DrawEyeLookAngleCell(area, 1, 2, cellWidth, cellHeight, EyeLookDirection.Down, angles, current, overriding);
+        }
+
+        private static void DrawEyeLookAngleCell(
+            Rect area,
+            int column,
+            int row,
+            float width,
+            float height,
+            EyeLookDirection direction,
+            SerializedProperty[] angles,
+            IReadOnlyList<float> current,
+            bool overriding)
+        {
+            const float padding = 6f;
+            float line = EditorGUIUtility.singleLineHeight;
+            float x = area.center.x + (column - 1) * (width + EyeLookRangeCellSpacing) - width / 2f;
+            float y = area.y + padding + row * height;
+            var property = angles[(int)direction];
+
+            if (_centeredLabelStyle == null)
+            {
+                _centeredLabelStyle = new GUIStyle(EditorStyles.label) { alignment = TextAnchor.MiddleCenter };
+            }
+
+            GUI.Label(
+                new Rect(x, y, width, line),
+                S("inspector.eye_look_range.degrees", S(EyeLookDirectionLabelKeys[(int)direction])),
+                _centeredLabelStyle);
+
+            var fieldRect = new Rect(x, y + line, width, line);
+            if (overriding)
+            {
+                EditorGUI.BeginProperty(fieldRect, GUIContent.none, property);
+                EditorGUI.BeginChangeCheck();
+                float value = EditorGUI.FloatField(fieldRect, property.floatValue);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    property.floatValue = EyeLookRangeSettings.ClampDegrees(value);
+                }
+
+                EditorGUI.EndProperty();
+            }
+            else
+            {
+                using (new EditorGUI.DisabledScope(true))
+                {
+                    EditorGUI.showMixedValue = current == null && property.hasMultipleDifferentValues;
+                    EditorGUI.FloatField(fieldRect, current != null ? current[(int)direction] : property.floatValue);
+                    EditorGUI.showMixedValue = false;
+                }
+            }
+
+            if (overriding && current != null)
+            {
+                GUI.Label(
+                    new Rect(x, y + line * 2f, width, line),
+                    S("inspector.eye_look_range.current", current[(int)direction].ToString("0.#")),
+                    EditorStyles.centeredGreyMiniLabel);
+            }
+        }
+
+        /// <summary>
+        /// プレビューする向きの選択。選択はエディタの一時的な状態で、コンポーネントには保存しない。
+        /// 実機で目のボーンが回らない設定のときは、プレビューの姿勢と見た目が一致しないので選べなくする
+        /// </summary>
+        private void DrawEyeLookPreviewDirection(
+            VRCAvatarDescriptor descriptor,
+            SerializedProperty[] angles,
+            IReadOnlyList<float> current,
+            bool overriding)
+        {
+            var component = (NativeFTManagerComponent)target;
+            var availability = _report != null && descriptor != null
+                ? EyeLookRange.GetPreviewAvailability(FaceTrackingDescriptorAccess.ReadEyeLookSettings(descriptor))
+                : EyeLookPreviewAvailability.NoDescriptor;
+            bool available = availability == EyeLookPreviewAvailability.Available;
+            if (!available && Event.current.type == EventType.Layout)
+            {
+                EyeLookRangePreview.Clear(component);
+            }
+
+            var direction = available ? EyeLookRangePreview.GetDirection(component) : null;
+            int selected = direction.HasValue ? (int)direction.Value + 1 : 0;
+            var labels = new[] { S("inspector.eye_look_range.preview.none") }
+                .Concat(EyeLookDirectionLabelKeys.Select(key => S(key)))
+                .ToArray();
+
+            using (new EditorGUI.DisabledScope(!available))
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.PrefixLabel(G("inspector.eye_look_range.preview"));
+                int next = GUILayout.Toolbar(selected, labels);
+                if (next != selected)
+                {
+                    EyeLookRangePreview.SetDirection(
+                        component,
+                        next == 0 ? (EyeLookDirection?)null : (EyeLookDirection)(next - 1));
+                    SceneView.RepaintAll();
+                }
+            }
+
+            switch (availability)
+            {
+                case EyeLookPreviewAvailability.EyeLookDisabled:
+                    EditorGUILayout.HelpBox(S("inspector.eye_look_range.preview_unavailable.eye_look_disabled"), MessageType.Info);
+                    break;
+                case EyeLookPreviewAvailability.NoEyeBones:
+                    EditorGUILayout.HelpBox(S("inspector.eye_look_range.preview_unavailable.no_eye_bones"), MessageType.Info);
+                    break;
+                case EyeLookPreviewAvailability.FaceTrackingGaze:
+                    EditorGUILayout.HelpBox(S("inspector.eye_look_range.preview_unavailable.face_tracking"), MessageType.Info);
+                    break;
+                case EyeLookPreviewAvailability.Available:
+                    if (direction.HasValue)
+                    {
+                        int index = (int)direction.Value;
+                        float degrees = overriding
+                            ? angles[index].floatValue
+                            : current != null ? current[index] : 0f;
+                        EditorGUILayout.HelpBox(
+                            S("inspector.eye_look_range.previewing", S(EyeLookDirectionLabelKeys[index]), degrees.ToString("0.#")),
+                            MessageType.Info);
+                    }
+
+                    break;
+            }
         }
 
         /// <summary>

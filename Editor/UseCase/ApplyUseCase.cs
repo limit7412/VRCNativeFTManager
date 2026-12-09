@@ -102,6 +102,7 @@ namespace NativeFTManager.UseCase
             }
 
             CorrectEyeLook(descriptor, sets, primary);
+            OverrideEyeLookRange(descriptor, primary);
 
             var excluded = new HashSet<string>(primary.excludedSetNames ?? new List<string>());
             // 既存のState Behaviorが名前で指すSetも分割しない。分割すると元の名前が消え、その制御が効かなくなる。
@@ -156,6 +157,26 @@ namespace NativeFTManager.UseCase
             DiagnosticReporter.Report(
                 new Diagnostic(DiagnosticCodes.EyeLookCorrected, EyeLookSetup.Describe(correction)),
                 primary);
+        }
+
+        /// <summary>
+        /// 目の可動域の上書きが有効なら、指定した上下左右の角度をビルド用の複製のEye Lookへ書く。
+        /// Eye Lookの有効・無効はEye Gaze Modeなどの補正（I-07）で変わるので、その後の状態で判定する。
+        /// シーンのDescriptorは変えない
+        /// </summary>
+        private static void OverrideEyeLookRange(VRCAvatarDescriptor descriptor, NativeFTManagerComponent primary)
+        {
+            var range = primary.eyeLookRange;
+            var eyeLook = FaceTrackingDescriptorAccess.ReadEyeLookSettings(descriptor);
+            switch (EyeLookRange.PlanOverride(range != null && range.enabled, eyeLook != null && eyeLook.Enabled))
+            {
+                case EyeLookRangeOverridePlan.EyeLookDisabled:
+                    DiagnosticReporter.Report(new Diagnostic(DiagnosticCodes.EyeLookRangeNotApplied), primary);
+                    break;
+                case EyeLookRangeOverridePlan.Apply:
+                    FaceTrackingDescriptorAccess.WriteEyeLookAngles(descriptor, EyeLookRange.ClampAll(range.ToArray()));
+                    break;
+            }
         }
 
         /// <summary>

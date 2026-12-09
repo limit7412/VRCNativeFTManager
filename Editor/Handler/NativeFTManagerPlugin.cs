@@ -1,4 +1,5 @@
 using nadena.dev.ndmf;
+using NativeFTManager.Infra;
 using NativeFTManager.UseCase;
 
 [assembly: ExportsPlugin(typeof(NativeFTManager.Handler.NativeFTManagerPlugin))]
@@ -34,7 +35,9 @@ namespace NativeFTManager.Handler
             InPhase(BuildPhase.Transforming)
                 .AfterPlugin(ARKitBlendShapeGenerator)
                 .AfterPlugin(ModularAvatar)
-                .Run("Apply native face tracking", ApplyUseCase.Execute);
+                .Run("Apply native face tracking", ApplyUseCase.Execute)
+                // 目の可動域の上書きを、インスペクタで選んだ向きの姿勢としてシーンビューに出す
+                .PreviewingWith(new EyeLookRangePreview());
         }
     }
 }

@@ -314,7 +314,7 @@ msgid "diag.W-07"
 msgstr "[KxNFTM-W-07] Eye Look rotation range is too narrow"
 
 msgid "diag.W-07:description"
-msgstr "One direction of the Eye Look rotation on the Avatar Descriptor is only {0}°, so the eyes barely move. Widen it to about ±10-15° vertically and ±15-20° horizontally."
+msgstr "One direction of the Eye Look rotation is only {0}°, so the eyes barely move. Widen it to about ±10-15° vertically and ±15-20° horizontally. When Override Eye Look Range is enabled, the overriding angles are checked."
 
 msgid "diag.W-08"
 msgstr "[KxNFTM-W-08] Do not use with Kx VRC FE-JsT Bridge"
@@ -903,3 +903,63 @@ msgstr "Set Eye Look on the Descriptor up for face tracking"
 
 msgid "inspector.undo.eye_look"
 msgstr "Set Eye Look up for face tracking"
+
+msgid "inspector.section.eye_look_range"
+msgstr "Eye Look Range"
+
+msgid "inspector.eye_look_range.enabled"
+msgstr "Override Eye Look Range"
+
+msgid "inspector.eye_look_range.enabled.tooltip"
+msgstr "When enabled, the four angles are written to Eye Look on the Avatar Descriptor at build time. The avatar in the scene is not changed"
+
+msgid "inspector.eye_look_range.direction.up"
+msgstr "Up"
+
+msgid "inspector.eye_look_range.direction.down"
+msgstr "Down"
+
+msgid "inspector.eye_look_range.direction.left"
+msgstr "Left"
+
+msgid "inspector.eye_look_range.direction.right"
+msgstr "Right"
+
+msgid "inspector.eye_look_range.degrees"
+msgstr "{0} (deg)"
+
+msgid "inspector.eye_look_range.current"
+msgstr "Current {0}°"
+
+msgid "inspector.eye_look_range.load_current"
+msgstr "Load Current Values"
+
+msgid "inspector.eye_look_range.preview"
+msgstr "Preview Direction"
+
+msgid "inspector.eye_look_range.preview.tooltip"
+msgstr "Shows the eyes turned to the end of the range in the chosen direction as an NDMF preview in the Scene view. The choice is not saved"
+
+msgid "inspector.eye_look_range.preview.none"
+msgstr "None"
+
+msgid "inspector.eye_look_range.description"
+msgstr "The angles are written to Eye Look on the Avatar Descriptor only at build time. The avatar in the scene is not changed. Both eyes share the same angles, and left and right are as seen from the avatar itself (Looking Left / Right)."
+
+msgid "inspector.eye_look_range.previewing"
+msgstr "The Scene view shows the eyes turned {1}° {0}. This choice is not saved. If nothing changes, check that the NDMF preview is enabled."
+
+msgid "inspector.eye_look_range.preview_unavailable.eye_look_disabled"
+msgstr "The preview is unavailable because Eye Look on the Avatar Descriptor is disabled."
+
+msgid "inspector.eye_look_range.preview_unavailable.no_eye_bones"
+msgstr "The preview is unavailable because no eye bones are assigned to Eye Look on the Avatar Descriptor."
+
+msgid "inspector.eye_look_range.preview_unavailable.face_tracking"
+msgstr "Eye Gaze Mode is Face Tracking, so the gaze is driven by shape keys and the eye bones do not rotate. The values are still written but have no visible effect, so the preview is unavailable."
+
+msgid "diag.I-08"
+msgstr "[KxNFTM-I-08] Eye Look range was not written"
+
+msgid "diag.I-08:description"
+msgstr "Override Eye Look Range is enabled, but Eye Look on the Avatar Descriptor is disabled, so the angles are not written. Eye Look is not enabled just for this override. Enable Eye Look on the Avatar Descriptor to use the override."

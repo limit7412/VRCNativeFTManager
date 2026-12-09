@@ -21,6 +21,7 @@ English: [build.en.md](build.en.md)
 - FaceEmoの抑制を有効にしたときは、FaceEmoと追加で書き込むパラメーターを制御するFXレイヤーを作り、「取り除くFXレイヤー」に挙げたレイヤーをFXから取り除く
 - DescriptorのFace Trackingを有効にする。Use All Tracking KeysとViseme Dampenは、インスペクタの「Descriptorの設定」に従って書く
 - Setに目（EyeLook・EyeClosed）のキーがあるのに、DescriptorのEye LookがそれをFTで使わない設定なら、Eye LookをFT向けにする（KxNFTM-I-07）。Eye Gaze ModeがBone Rotationで目のボーンが割り当てられていなければFace Trackingに、Eyelids TypeがNoneかBlendshapesならFace Trackingにし、Eye Lookが無効なら有効にする。目のボーンがあるときのEye Gaze Modeと、Eyelids TypeのBonesは変えない。インスペクタにも警告（KxNFTM-W-21）が出て、ボタンでシーンのDescriptorを同じ値にできる
+- 「目の可動域を上書きする」が有効なら、Eye Lookの上下左右の回転を指定した角度の回転に置き換える。上の補正を終えてもEye Lookが無効なら書き込まない（KxNFTM-I-08）
 
 ## 感度の仕組み
 

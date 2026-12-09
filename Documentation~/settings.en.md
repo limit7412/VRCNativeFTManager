@@ -162,6 +162,30 @@ These values are written to the Descriptor of the build copy. The avatar in the 
 
 When Eye Look on the Descriptor is set up not to use eye face tracking (Eye Gaze Mode is Bone Rotation without eye bones, Eyelids Type is Blendshapes, and so on), it is set up for face tracking during the build as long as the Sets have eye keys (KxNFTM-I-07). The button under the inspector warning (KxNFTM-W-21) writes the same values to the Descriptor in the scene. The values written are listed in [What happens at build time](build.en.md).
 
+### Eye Look range
+
+Overrides, at build time, the rotation angles of the four gaze directions of Eye Look on the Descriptor (Looking Up, Down, Left and Right). You can adjust how far the eyes move without editing Eye Look directly.
+
+| Item | Default | Meaning |
+| --- | --- | --- |
+| Override Eye Look Range | Off | Only when on, the four angles below are written to Eye Look on the build copy |
+| Up, Down, Left, Right (deg) | The Descriptor's values when first enabled | How far the eyes rotate in that direction (0 to 90°). Shared by both eyes |
+| Load Current Values | - | Resets the four angles to the Descriptor's current values |
+| Preview Direction | None | Shows the eyes turned to the end of the range in the chosen direction in the Scene view |
+
+The four fields are laid out as a cross that matches the direction the eyes move. Left and right are as seen from the avatar itself and correspond to Looking Left and Looking Right on the Descriptor. While the override is on, the Descriptor's current value is shown under each field.
+
+An angle is the rotation from Looking Straight. The axis of the rotation already on the Descriptor is kept and only the angle is replaced. A direction whose rotation equals Looking Straight has no axis to read, so it is rotated as if the eye bone axes were aligned with the avatar (Z forward, Y up). When the two eyes have different angles, the larger one is read as the current value, and both eyes are written with the same angle.
+
+The preview is shown as an NDMF preview and does not change the bones or the Descriptor of the avatar in the scene. While the override is off, the Descriptor's current rotations are shown. The chosen direction is not saved and returns to None when the component is deselected. Only Skinned Mesh Renderers weighted to the eye bones move in the preview. A Mesh Renderer placed under an eye bone does not move.
+
+The preview cannot be chosen in the following cases.
+
+- Eye Look on the Descriptor is disabled, or no eye bones are assigned
+- Eye Gaze Mode is Face Tracking. The gaze is driven by shape keys and the eye bones do not rotate, so the written angles have no visible effect
+
+When Eye Look is still disabled at build time, the angles are not written and a notice is shown (KxNFTM-I-08). Eye Look is not enabled just for this override. The narrow-range warning (KxNFTM-W-07) checks the overriding angles when the override is on.
+
 ## FaceEmo Suppression
 
 On avatars that use FaceEmo, this keeps FaceEmo's expressions and blinking from writing face shapes while face tracking is active.
