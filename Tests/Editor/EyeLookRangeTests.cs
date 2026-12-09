@@ -123,20 +123,19 @@ namespace NativeFTManager.Tests
                 Has.None.EqualTo(DiagnosticCodes.EyeLookTooNarrow));
         }
 
-        [TestCase(true, true, EyeGazeMode.BoneRotation, EyeLookPreviewAvailability.Available)]
-        [TestCase(true, true, EyeGazeMode.Both, EyeLookPreviewAvailability.Available)]
-        [TestCase(true, true, EyeGazeMode.FaceTracking, EyeLookPreviewAvailability.FaceTrackingGaze)]
-        [TestCase(false, true, EyeGazeMode.BoneRotation, EyeLookPreviewAvailability.EyeLookDisabled)]
-        [TestCase(true, false, EyeGazeMode.BoneRotation, EyeLookPreviewAvailability.NoEyeBones)]
-        public void GetPreviewAvailability_FollowsWhetherEyeBonesRotate(
-            bool enabled,
-            bool bones,
-            EyeGazeMode gaze,
-            EyeLookPreviewAvailability expected)
+        // internalな列挙型はpublicなテストの引数に書けないので、値で受けて写す
+        [TestCase(true, true, (int)EyeGazeMode.BoneRotation, (int)EyeLookPreviewAvailability.Available)]
+        [TestCase(true, true, (int)EyeGazeMode.Both, (int)EyeLookPreviewAvailability.Available)]
+        [TestCase(true, true, (int)EyeGazeMode.FaceTracking, (int)EyeLookPreviewAvailability.FaceTrackingGaze)]
+        [TestCase(false, true, (int)EyeGazeMode.BoneRotation, (int)EyeLookPreviewAvailability.EyeLookDisabled)]
+        [TestCase(true, false, (int)EyeGazeMode.BoneRotation, (int)EyeLookPreviewAvailability.NoEyeBones)]
+        public void GetPreviewAvailability_FollowsWhetherEyeBonesRotate(bool enabled, bool bones, int gaze, int expected)
         {
-            var settings = new EyeLookSettings { Enabled = enabled, HasEyeBones = bones, GazeMode = gaze };
+            var settings = new EyeLookSettings { Enabled = enabled, HasEyeBones = bones, GazeMode = (EyeGazeMode)gaze };
 
-            Assert.That(EyeLookRange.GetPreviewAvailability(settings), Is.EqualTo(expected));
+            Assert.That(
+                EyeLookRange.GetPreviewAvailability(settings),
+                Is.EqualTo((EyeLookPreviewAvailability)expected));
         }
 
         [Test]

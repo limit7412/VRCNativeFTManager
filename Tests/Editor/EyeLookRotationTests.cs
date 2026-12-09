@@ -50,15 +50,18 @@ namespace NativeFTManager.Tests
             AssertSameRotation(result, straight * Quaternion.AngleAxis(15f, Vector3.left));
         }
 
-        [TestCase(EyeLookDirection.Up, 0f, 1f)]
-        [TestCase(EyeLookDirection.Down, 0f, -1f)]
-        [TestCase(EyeLookDirection.Left, -1f, 0f)]
-        [TestCase(EyeLookDirection.Right, 1f, 0f)]
+        // internalな列挙型はpublicなテストの引数に書けないので、値で受けて写す
+        [TestCase((int)EyeLookDirection.Up, 0f, 1f)]
+        [TestCase((int)EyeLookDirection.Down, 0f, -1f)]
+        [TestCase((int)EyeLookDirection.Left, -1f, 0f)]
+        [TestCase((int)EyeLookDirection.Right, 1f, 0f)]
         public void WithAngle_NoOriginalRotation_TurnsForwardToTheDirection(
-            EyeLookDirection direction,
+            int directionValue,
             float expectedX,
             float expectedY)
         {
+            var direction = (EyeLookDirection)directionValue;
+
             // 元の回転が正面と同じで軸を読めないときは、Zが前、Yが上のボーンとして回す
             var result = EyeLookRotation.WithAngle(Quaternion.identity, Quaternion.identity, 10f, direction);
 
