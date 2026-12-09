@@ -41,7 +41,10 @@ namespace NativeFTManager.Infra
                 Generator = GeneratorAccess.IsInstalled ? GeneratorPresence.None : GeneratorPresence.NotInstalled,
                 SetUseAllTrackingKeys = component.setUseAllTrackingKeys,
                 DescriptorUseAllTrackingKeys = FaceTrackingDescriptorAccess.GetUseAllTrackingKeys(descriptor),
-                EyeLookAngles = FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor),
+                // 可動域の上書きが有効なら、ビルドで書き込む角度でW-07を判定する
+                EyeLookAngles = EyeLookRange.GetEffectiveAngles(
+                    FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor),
+                    component.eyeLookRange),
                 Menu = menu,
             };
 

@@ -339,23 +339,141 @@ namespace NativeFTManager.Infra
         }
 
         /// <summary>
-        /// Eye Lookの上下左右の回転角（度、左右の目の大きい方）。Eye Lookが無効ならnull
+        /// Eye Lookの上下左右の回転角（度、左右の目の大きい方）。Eye Lookが無効ならnull。
+        /// 角度は正面（Looking Straight）からの回転角で、並びはEyeLookDirectionの順
         /// </summary>
         public static IReadOnlyList<float> GetEyeLookAngles(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null || !descriptor.enableEyeLook)
+            return descriptor != null && descriptor.enableEyeLook ? GetStoredEyeLookAngles(descriptor) : null;
+        }
+
+        /// <summary>
+        /// Descriptorに保存されている上下左右の回転角（度、左右の目の大きい方）。Eye Lookが無効でも読む。
+        /// Eye Lookはビルド中の補正（I-07）で有効になることがあり、そのとき使われるのは保存されている回転である。
+        /// 可動域の上書きの初期値には、Eye Lookの有効・無効に依らずこの値を使う
+        /// </summary>
+        public static IReadOnlyList<float> GetStoredEyeLookAngles(VRCAvatarDescriptor descriptor)
+        {
+            if (descriptor == null)
             {
                 return null;
             }
 
             var settings = descriptor.customEyeLookSettings;
-            return new[]
+            return EyeLookDirections
+                .Select(direction => GetAngle(settings.eyesLookingStraight, GetRotations(settings, direction)))
+                .ToArray();
+        }
+
+        /// <summary>
+        /// Eye Lookの上下左右の回転を、指定した角度（度、EyeLookDirectionの順）の回転に置き換える。
+        /// 左右の目に同じ角度を書き、回転の軸は目ごとに元の回転のものを保つ。ビルド用の複製にだけ使う
+        /// </summary>
+        public static void WriteEyeLookAngles(VRCAvatarDescriptor descriptor, IReadOnlyList<float> degrees)
+        {
+            var settings = descriptor.customEyeLookSettings;
+            foreach (var direction in EyeLookDirections)
             {
-                GetAngle(settings.eyesLookingUp),
-                GetAngle(settings.eyesLookingDown),
-                GetAngle(settings.eyesLookingLeft),
-                GetAngle(settings.eyesLookingRight),
-            };
+                GetEyeLookPose(settings, direction, degrees[(int)direction], out var left, out var right);
+                var rotations = GetRotations(settings, direction)
+                                ?? new VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations();
+                rotations.left = left;
+                rotations.right = right;
+                SetRotations(ref settings, direction, rotations);
+            }
+
+            descriptor.customEyeLookSettings = settings;
+        }
+
+        /// <summary>
+        /// 指定した向きを見たときの、左右の目のボーンのローカル回転。
+        /// overrideDegreesがあれば、その角度に置き換えた回転を返す。Descriptorは変えない
+        /// </summary>
+        public static void GetEyeLookPose(
+            VRCAvatarDescriptor descriptor,
+            EyeLookDirection direction,
+            float? overrideDegrees,
+            out Quaternion left,
+            out Quaternion right)
+        {
+            GetEyeLookPose(descriptor.customEyeLookSettings, direction, overrideDegrees, out left, out right);
+        }
+
+        private static void GetEyeLookPose(
+            VRCAvatarDescriptor.CustomEyeLookSettings settings,
+            EyeLookDirection direction,
+            float? overrideDegrees,
+            out Quaternion left,
+            out Quaternion right)
+        {
+            var straight = settings.eyesLookingStraight;
+            var look = GetRotations(settings, direction);
+            var straightLeft = straight != null ? straight.left : Quaternion.identity;
+            var straightRight = straight != null ? straight.right : Quaternion.identity;
+            left = EyeLookRotation.Sanitize(look != null ? look.left : straightLeft);
+            right = EyeLookRotation.Sanitize(look != null ? look.right : straightRight);
+            if (overrideDegrees.HasValue)
+            {
+                left = EyeLookRotation.WithAngle(straightLeft, left, overrideDegrees.Value, direction);
+                right = EyeLookRotation.WithAngle(straightRight, right, overrideDegrees.Value, direction);
+            }
+        }
+
+        /// <summary>
+        /// 左右の目のボーン。割り当てが無い側はnull
+        /// </summary>
+        public static void GetEyeBones(VRCAvatarDescriptor descriptor, out Transform left, out Transform right)
+        {
+            var settings = descriptor.customEyeLookSettings;
+            left = settings.leftEye;
+            right = settings.rightEye;
+        }
+
+        private static readonly EyeLookDirection[] EyeLookDirections =
+        {
+            EyeLookDirection.Up,
+            EyeLookDirection.Down,
+            EyeLookDirection.Left,
+            EyeLookDirection.Right,
+        };
+
+        private static VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations GetRotations(
+            VRCAvatarDescriptor.CustomEyeLookSettings settings,
+            EyeLookDirection direction)
+        {
+            switch (direction)
+            {
+                case EyeLookDirection.Up:
+                    return settings.eyesLookingUp;
+                case EyeLookDirection.Down:
+                    return settings.eyesLookingDown;
+                case EyeLookDirection.Left:
+                    return settings.eyesLookingLeft;
+                default:
+                    return settings.eyesLookingRight;
+            }
+        }
+
+        private static void SetRotations(
+            ref VRCAvatarDescriptor.CustomEyeLookSettings settings,
+            EyeLookDirection direction,
+            VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations rotations)
+        {
+            switch (direction)
+            {
+                case EyeLookDirection.Up:
+                    settings.eyesLookingUp = rotations;
+                    break;
+                case EyeLookDirection.Down:
+                    settings.eyesLookingDown = rotations;
+                    break;
+                case EyeLookDirection.Left:
+                    settings.eyesLookingLeft = rotations;
+                    break;
+                default:
+                    settings.eyesLookingRight = rotations;
+                    break;
+            }
         }
 
         /// <summary>
@@ -399,16 +517,20 @@ namespace NativeFTManager.Infra
             return (T)Enum.ToObject(typeof(T), value);
         }
 
-        private static float GetAngle(VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations rotations)
+        private static float GetAngle(
+            VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations straight,
+            VRCAvatarDescriptor.CustomEyeLookSettings.EyeRotations rotations)
         {
             if (rotations == null)
             {
                 return 0f;
             }
 
+            var straightLeft = straight != null ? straight.left : Quaternion.identity;
+            var straightRight = straight != null ? straight.right : Quaternion.identity;
             return Mathf.Max(
-                Quaternion.Angle(Quaternion.identity, rotations.left),
-                Quaternion.Angle(Quaternion.identity, rotations.right));
+                EyeLookRotation.GetAngle(straightLeft, rotations.left),
+                EyeLookRotation.GetAngle(straightRight, rotations.right));
         }
     }
 }

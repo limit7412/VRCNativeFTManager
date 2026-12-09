@@ -127,6 +127,12 @@ namespace NativeFTManager.Domain
         public const string EyeLookCorrected = "I-07";
 
         /// <summary>
+        /// 目の可動域の上書きが有効だが、Eye Lookが無効なので書き込まなかった。
+        /// 可動域の上書きのためだけにEye Lookを有効にはしない
+        /// </summary>
+        public const string EyeLookRangeNotApplied = "I-08";
+
+        /// <summary>
         /// インスペクタで、SetにEyeLookやEyeClosedのキーがあるのに、DescriptorのEye LookがそれをFTで使わない設定だと知らせる。
         /// ビルド時は複製で直す（I-07）。インスペクタのボタンでシーンのDescriptorを直せる（仕様書5.7）
         /// </summary>
@@ -170,6 +176,7 @@ namespace NativeFTManager.Domain
                 { MenuItemValueInvalid, DiagnosticSeverity.Warning },
                 { GeneratorNotInstalled, DiagnosticSeverity.Warning },
                 { EyeLookCorrected, DiagnosticSeverity.Information },
+                { EyeLookRangeNotApplied, DiagnosticSeverity.Information },
                 { EyeLookNotFaceTracking, DiagnosticSeverity.Warning },
                 { CustomCorrectionShapeMissing, DiagnosticSeverity.Warning },
                 { CustomCorrectionInvalid, DiagnosticSeverity.Warning },

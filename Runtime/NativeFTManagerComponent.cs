@@ -111,6 +111,11 @@ namespace NativeFTManager
         [Tooltip("Radials in the Face Tracking menu that change the strength of the eye and mouth tracking")]
         public SensitivitySettings sensitivity = new SensitivitySettings();
 
+        // 目の可動域の上書き。既定は無効で、追加前に保存したコンポーネントの挙動を変えない
+
+        [Tooltip("Eye Look rotation range written to the Avatar Descriptor at build time")]
+        public EyeLookRangeSettings eyeLookRange = new EyeLookRangeSettings();
+
         /// <summary>
         /// 指定したトグルの設定。リストに無いトグルは、メニューに出さずM1までの挙動を変えない値として扱う
         /// </summary>
@@ -163,6 +168,8 @@ namespace NativeFTManager
                     SensitivitySettings.MinMaxMultiplier,
                     SensitivitySettings.MaxMaxMultiplier);
             }
+
+            eyeLookRange?.Clamp();
 
 #if UNITY_EDITOR
             EditorOnValidateHook?.Invoke(this);

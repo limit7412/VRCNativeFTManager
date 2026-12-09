@@ -323,7 +323,7 @@ msgid "diag.W-07"
 msgstr "[KxNFTM-W-07] Eye Lookの回転幅が狭すぎます"
 
 msgid "diag.W-07:description"
-msgstr "DescriptorのEye Lookの回転幅に{0}°しかない方向があり、視線が動いても見た目にはほとんど動きません。上下は±10〜15°、左右は±15〜20°を目安に広げてください。"
+msgstr "Eye Lookの回転幅に{0}°しかない方向があり、視線が動いても見た目にはほとんど動きません。上下は±10〜15°、左右は±15〜20°を目安に広げてください。「目の可動域を上書きする」が有効なら、上書きする角度で判定しています。"
 
 msgid "diag.W-08"
 msgstr "[KxNFTM-W-08] Kx VRC FE-JsT Bridgeと併用しないでください"
@@ -912,3 +912,63 @@ msgstr "DescriptorのEye Lookをフェイストラッキング向けにする"
 
 msgid "inspector.undo.eye_look"
 msgstr "Eye Lookをフェイストラッキング向けにする"
+
+msgid "inspector.section.eye_look_range"
+msgstr "目の可動域"
+
+msgid "inspector.eye_look_range.enabled"
+msgstr "目の可動域を上書きする"
+
+msgid "inspector.eye_look_range.enabled.tooltip"
+msgstr "有効にすると、上下左右の角度をビルド時にDescriptorのEye Lookへ書き込みます。シーンのアバターは変更しません"
+
+msgid "inspector.eye_look_range.direction.up"
+msgstr "上"
+
+msgid "inspector.eye_look_range.direction.down"
+msgstr "下"
+
+msgid "inspector.eye_look_range.direction.left"
+msgstr "左"
+
+msgid "inspector.eye_look_range.direction.right"
+msgstr "右"
+
+msgid "inspector.eye_look_range.degrees"
+msgstr "{0}（度）"
+
+msgid "inspector.eye_look_range.current"
+msgstr "現在 {0}°"
+
+msgid "inspector.eye_look_range.load_current"
+msgstr "現在の値を読み込む"
+
+msgid "inspector.eye_look_range.preview"
+msgstr "プレビューする向き"
+
+msgid "inspector.eye_look_range.preview.tooltip"
+msgstr "選んだ向きへ可動域いっぱいまで目を向けた姿勢を、シーンビューにNDMFのプレビューとして表示します。選択は保存されません"
+
+msgid "inspector.eye_look_range.preview.none"
+msgstr "なし"
+
+msgid "inspector.eye_look_range.description"
+msgstr "ビルド時にだけDescriptorのEye Lookへ書き込みます。シーンのアバターは変更しません。角度は左右の目で共通で、左右はアバター自身から見た向き（Looking Left / Right）です。"
+
+msgid "inspector.eye_look_range.previewing"
+msgstr "シーンビューに、{0}へ{1}°向けた姿勢を表示しています。この選択は保存されません。表示されないときは、NDMFのプレビューが有効か確かめてください。"
+
+msgid "inspector.eye_look_range.preview_unavailable.eye_look_disabled"
+msgstr "DescriptorのEye Lookが無効のため、プレビューは使えません。"
+
+msgid "inspector.eye_look_range.preview_unavailable.no_eye_bones"
+msgstr "DescriptorのEye Lookに目のボーンが割り当てられていないため、プレビューは使えません。"
+
+msgid "inspector.eye_look_range.preview_unavailable.face_tracking"
+msgstr "Eye Gaze ModeがFace Trackingのため、視線はシェイプキーで動き、目のボーンは回りません。値は書き込みますが見た目には現れないため、プレビューは使えません。"
+
+msgid "diag.I-08"
+msgstr "[KxNFTM-I-08] 目の可動域を書き込みませんでした"
+
+msgid "diag.I-08:description"
+msgstr "目の可動域の上書きが有効ですが、DescriptorのEye Lookが無効のため書き込みません。可動域の上書きのためだけにEye Lookを有効にはしません。上書きを使うときは、DescriptorのEye Lookを有効にしてください。"

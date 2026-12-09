@@ -151,6 +151,18 @@ namespace NativeFTManager.Tests
             "inspector.sensitivity.max_multiplier",
             "inspector.sensitivity.saved",
             "inspector.sensitivity.description",
+            "inspector.section.eye_look_range",
+            "inspector.eye_look_range.enabled",
+            "inspector.eye_look_range.degrees",
+            "inspector.eye_look_range.current",
+            "inspector.eye_look_range.load_current",
+            "inspector.eye_look_range.preview",
+            "inspector.eye_look_range.preview.none",
+            "inspector.eye_look_range.description",
+            "inspector.eye_look_range.previewing",
+            "inspector.eye_look_range.preview_unavailable.eye_look_disabled",
+            "inspector.eye_look_range.preview_unavailable.no_eye_bones",
+            "inspector.eye_look_range.preview_unavailable.face_tracking",
             "inspector.face_emo.description",
             "inspector.face_emo.lip_only",
             "prop.face_emote_index",
@@ -192,6 +204,7 @@ namespace NativeFTManager.Tests
         private static IEnumerable<string> EnumLabelKeys =>
             Presentation.NativeFTManagerComponentEditor.TriggerLabelKeys
                 .Concat(Presentation.NativeFTManagerComponentEditor.CustomCorrectionModeLabelKeys)
+                .Concat(Presentation.NativeFTManagerComponentEditor.EyeLookDirectionLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.SourceLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.ToggleStateLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.ReleaseModeLabelKeys)
