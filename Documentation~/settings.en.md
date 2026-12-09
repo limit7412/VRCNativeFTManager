@@ -170,7 +170,7 @@ Overrides, at build time, the rotation angles of the four gaze directions of Eye
 | Item | Default | Meaning |
 | --- | --- | --- |
 | Override Eye Look Range | Off | Only when on, the four angles below are written to Eye Look on the build copy |
-| Up, Down, Left, Right (deg) | The Descriptor's values when first enabled | How far the eyes rotate in that direction (0 to 90°). Shared by both eyes |
+| Up, Down, Left, Right (deg) | The Descriptor's values when first enabled (the stored rotations are read even while Eye Look is disabled) | How far the eyes rotate in that direction (0 to 90°). Shared by both eyes |
 | Load Current Values | - | Resets the four angles to the Descriptor's current values |
 | Preview Direction | None | Shows the eyes turned to the end of the range in the chosen direction in the Scene view |
 

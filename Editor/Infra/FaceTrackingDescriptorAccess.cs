@@ -344,7 +344,17 @@ namespace NativeFTManager.Infra
         /// </summary>
         public static IReadOnlyList<float> GetEyeLookAngles(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null || !descriptor.enableEyeLook)
+            return descriptor != null && descriptor.enableEyeLook ? GetStoredEyeLookAngles(descriptor) : null;
+        }
+
+        /// <summary>
+        /// Descriptorに保存されている上下左右の回転角（度、左右の目の大きい方）。Eye Lookが無効でも読む。
+        /// Eye Lookはビルド中の補正（I-07）で有効になることがあり、そのとき使われるのは保存されている回転である。
+        /// 可動域の上書きの初期値には、Eye Lookの有効・無効に依らずこの値を使う
+        /// </summary>
+        public static IReadOnlyList<float> GetStoredEyeLookAngles(VRCAvatarDescriptor descriptor)
+        {
+            if (descriptor == null)
             {
                 return null;
             }

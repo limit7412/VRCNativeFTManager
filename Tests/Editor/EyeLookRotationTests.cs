@@ -124,6 +124,18 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void GetStoredEyeLookAngles_EyeLookDisabled_StillReadsTheRotations()
+        {
+            // Eye Lookはビルド中の補正で有効になることがある。上書きの初期値を0°にしないよう、無効でも読む
+            var descriptor = CreateDescriptor(false);
+
+            Assert.That(FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor), Is.Null);
+            Assert.That(
+                FaceTrackingDescriptorAccess.GetStoredEyeLookAngles(descriptor),
+                Is.EqualTo(new[] { 8f, 8f, 12f, 12f }).Within(Tolerance));
+        }
+
+        [Test]
         public void WriteEyeLookAngles_ReplacesTheAnglesOfBothEyes()
         {
             var descriptor = CreateDescriptor(true);

@@ -598,7 +598,8 @@ namespace NativeFTManager.Presentation
 
             // 複数選択のあいだは、アバターごとに値が違うのでDescriptorの値を読まない
             var descriptor = _report != null ? _report.Descriptor : null;
-            var current = descriptor != null ? FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor) : null;
+            // Eye Lookが無効でも、保存されている回転を読む。ビルド中の補正でEye Lookが有効になると、その回転が使われる
+            var current = FaceTrackingDescriptorAccess.GetStoredEyeLookAngles(descriptor);
 
             EditorGUI.BeginChangeCheck();
 
@@ -668,7 +669,7 @@ namespace NativeFTManager.Presentation
                 var descriptor = component.GetComponentInParent<VRCAvatarDescriptor>(true);
                 LoadEyeLookAngles(
                     EyeLookRangeAngleFields.Select(field => range.FindPropertyRelative(field)).ToArray(),
-                    descriptor != null ? FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor) : null);
+                    FaceTrackingDescriptorAccess.GetStoredEyeLookAngles(descriptor));
                 initialized.boolValue = true;
                 single.ApplyModifiedProperties();
             }
