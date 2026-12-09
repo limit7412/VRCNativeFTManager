@@ -15,6 +15,7 @@ Kx NativeFT Managerのインスペクタの項目を、上から順に説明し�
 | --- | --- | --- |
 | シェイプキーを自動でセット | オン | ビルド時にシェイプキーをBlendshapes Setへ自動で割り当てる。アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあれば、そのSet書き込みをビルド中だけ有効にする（シーンのGeneratorの設定は変わらない）。無ければ、DescriptorにSetが1つも無いときに限り、Generatorの対応表で顔のメッシュのARKit名・UE名のシェイプからSetを作る。プロジェクトにGeneratorが入っていなければグレーアウトし、警告（KxNFTM-W-20）を出す |
 | ARKitをUEに変換 | オン | アバターにGeneratorのコンポーネントが無いとき、Setを作る前に、顔のメッシュのARKit名のシェイプキーからUnified Expressions名のシェイプキーをビルド中だけ書き足す。browInnerUp・cheekPuff・mouthPress・mouthFunnel・mouthLeft/Right のように、UEで左右や上下に分かれるキーがそれぞれ別に動く。元のメッシュは変わらない。アバターにGeneratorのコンポーネントがあるときは、ビルド中だけGeneratorの出力名をARKitから「両方」に切り替え、UE名のシェイプキーとSetをGeneratorに作らせる（シーンのGeneratorの設定は変わらず、出力名がARKit以外ならその設定に従う）。「シェイプキーを自動でセット」がオフのとき、Generatorが入っていないか変換に対応していない版のときはグレーアウトする |
+| UE専用シェイプキーを追加で生成する | オフ | 「ARKitをUEに変換」の下位の設定。CheekSuck・JawBackward・舌の動きのように、ARKitに対応する名前が無いUnified Expressionsのシェイプキーも、Setを作る前にビルド中だけ顔のメッシュへ足す。瞳の大きさのように既存のシェイプキーから作れるものはそこから作り、JawBackward・LipSuckCorner・MouthUpperDeepen・MouthTightenerは口まわりの頂点を動かして作る。元にするシェイプキーが無いものは作らない。元のメッシュは変わらない。アバターにGeneratorのコンポーネントがあるときは、ビルド中だけGeneratorの「UE専用シェイプキーを追加で生成する」をオンにして、Generatorに作らせる（シーンのGeneratorの設定は変わらず、Generator側ですでにオンならその設定に従う）。足したシェイプキーはSetに入るので、それらを書き込み先にする表情補正の規則も作られるようになる。「ARKitをUEに変換」がオフかグレーアウトしているとき、GeneratorがUE専用シェイプキーの生成に対応していない版のときはグレーアウトする |
 
 booth版でGeneratorがまだ取り込まれていないときは、この節の先頭に「VRC ARKit BlendShape GeneratorをDL&インポートする」ボタンが出ます。押すと、GitHubのリリースからGeneratorの最新の安定版を取得して取り込みます。取り込みが終わると、この節の設定が使えるようになります。
 

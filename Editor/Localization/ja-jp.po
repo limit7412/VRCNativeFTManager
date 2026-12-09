@@ -209,6 +209,15 @@ msgstr "アバターにGeneratorのコンポーネントがあるので、オン
 msgid "inspector.convert_arkit_to_ue.outdated"
 msgstr "プロジェクトのGeneratorがUE変換に対応していない版なので、「ARKitをUEに変換」は効きません。Generatorを更新してください。"
 
+msgid "inspector.generate_ue_only"
+msgstr "UE専用シェイプキーを追加で生成する"
+
+msgid "inspector.generate_ue_only.tooltip"
+msgstr "ARKitに対応する名前が無いUnified Expressionsのシェイプキー（CheekSuck、JawBackward、舌の動きなど）も、Setを作る前にビルド中だけ顔のメッシュへ足します。既存のシェイプキーから作れるものはそこから作り、口まわりの一部は頂点を動かして作ります。元にするシェイプキーが無いものは作りません。元のメッシュは変わりません。アバターにGeneratorのコンポーネントがあるときは、ビルド中だけGeneratorの同じ設定をオンにします（シーンのGeneratorの設定は変わりません）。「ARKitをUEに変換」がオフのときは効きません"
+
+msgid "inspector.generate_ue_only.outdated"
+msgstr "プロジェクトのGeneratorがUE専用シェイプキーの生成に対応していない版なので、「UE専用シェイプキーを追加で生成する」は効きません。Generatorを更新してください。"
+
 msgid "inspector.attach_generator"
 msgstr "MMDのシェイプキーからシェイプキーを作る（プラグインをアタッチ）"
 

@@ -53,6 +53,19 @@ namespace NativeFTManager.Infra
         internal const string ConvertArkitShapesMethodName = "ConvertArkitShapes";
 
         /// <summary>
+        /// 変換の型の、ARKitに対応する名前が無いUE名のシェイプキー（UE専用シェイプキー）をレンダラーのメッシュへ書き足すメソッド名。
+        /// <see cref="ConvertArkitShapesMethodName"/>より後の版で加わったので、変換だけを持つ版もある。
+        /// 「UE専用シェイプキーを追加で生成する」で、アバターにGeneratorのコンポーネントが無いときに使う
+        /// </summary>
+        internal const string GenerateUnifiedExpressionsOnlyShapesMethodName = "GenerateUnifiedExpressionsOnlyShapes";
+
+        /// <summary>
+        /// GeneratorのコンポーネントでUE専用シェイプキーの生成を切り替えるフィールド名。
+        /// 「UE専用シェイプキーを追加で生成する」で、アバターにGeneratorのコンポーネントがあるときに使う
+        /// </summary>
+        internal const string GenerateUnifiedExpressionsOnlyFieldName = "generateUnifiedExpressionsOnlyShapes";
+
+        /// <summary>
         /// 生成するシェイプキーの出力名のフィールド名。
         /// 「ARKitをUEに変換」で、アバターにGeneratorのコンポーネントがあるときに使う（仕様書5.1）
         /// </summary>
@@ -102,6 +115,8 @@ namespace NativeFTManager.Infra
         private static MethodInfo _findBlendShapeNames;
         private static MethodInfo _convertArkitShapes;
         private static FieldInfo _outputNamingField;
+        private static MethodInfo _generateUnifiedExpressionsOnlyShapes;
+        private static FieldInfo _generateUnifiedExpressionsOnlyField;
         private static bool _canAttachToChild;
 
         /// <summary>
@@ -249,6 +264,72 @@ namespace NativeFTManager.Infra
             return true;
         }
 
+        /// <summary>
+        /// GeneratorでUE専用シェイプキーをメッシュへ書き足せるか。
+        /// UE変換を公開していても、UE専用シェイプキーの生成を公開する前の版ならfalse
+        /// </summary>
+        public static bool CanGenerateUnifiedExpressionsOnlyShapes
+        {
+            get
+            {
+                Resolve();
+                return _generateUnifiedExpressionsOnlyShapes != null;
+            }
+        }
+
+        /// <summary>
+        /// レンダラーのメッシュにUE専用シェイプキーを書き足す。
+        /// 既存のシェイプキーからの自動マッピングと、口の頂点を動かして作る生成の両方をGeneratorが行う。
+        /// 書き足したときはメッシュの複製がレンダラーへ差し替わる。ビルド用の複製にだけ使う。
+        /// 戻り値は書き足したシェイプキー名で、使えないときはnull
+        /// </summary>
+        public static string[] GenerateUnifiedExpressionsOnlyShapes(SkinnedMeshRenderer renderer)
+        {
+            if (!CanGenerateUnifiedExpressionsOnlyShapes || renderer == null)
+            {
+                return null;
+            }
+
+            return _generateUnifiedExpressionsOnlyShapes.Invoke(null, new object[] { renderer }) as string[];
+        }
+
+        /// <summary>
+        /// GeneratorのコンポーネントでUE専用シェイプキーの生成を切り替えられるか。
+        /// そのフィールドを持たない版ならfalse
+        /// </summary>
+        public static bool CanEnableUnifiedExpressionsOnlyGeneration
+        {
+            get
+            {
+                Resolve();
+                return IsInstalled && _generateUnifiedExpressionsOnlyField != null;
+            }
+        }
+
+        /// <summary>
+        /// アバターのGeneratorでUE専用シェイプキーの生成がオフなら、オンにする。ビルド用の複製にだけ使う。
+        /// Generatorは出力名がARKitのあいだUE専用シェイプキーを作らないので、
+        /// <see cref="EnableUnifiedExpressionsOutput"/>で出力名を切り替えた後に呼ぶ。
+        /// 利用者がGenerator側でオンにしていれば、その設定のまま何もしない。オフへ戻すことはしない。
+        /// 戻り値は切り替えたか
+        /// </summary>
+        public static bool EnableUnifiedExpressionsOnlyGeneration(GameObject avatarRoot)
+        {
+            var generator = Find(avatarRoot);
+            if (generator == null || !CanEnableUnifiedExpressionsOnlyGeneration)
+            {
+                return false;
+            }
+
+            if ((bool)_generateUnifiedExpressionsOnlyField.GetValue(generator))
+            {
+                return false;
+            }
+
+            _generateUnifiedExpressionsOnlyField.SetValue(generator, true);
+            return true;
+        }
+
         /// <summary>アバターにGeneratorのコンポーネントがあるか。Generatorが導入されていなければ常にfalse</summary>
         public static bool IsPresent(GameObject avatarRoot)
         {
@@ -353,8 +434,15 @@ namespace NativeFTManager.Infra
             }
 
             _findBlendShapeNames = ResolveSetMapping();
-            _convertArkitShapes = ResolveConversion();
+            _convertArkitShapes = ResolveConversion(ConvertArkitShapesMethodName);
+            _generateUnifiedExpressionsOnlyShapes = ResolveConversion(GenerateUnifiedExpressionsOnlyShapesMethodName);
             _outputNamingField = ResolveOutputNaming();
+            var onlyField = _componentType.GetField(
+                GenerateUnifiedExpressionsOnlyFieldName,
+                BindingFlags.Public | BindingFlags.Instance);
+            _generateUnifiedExpressionsOnlyField = onlyField != null && onlyField.FieldType == typeof(bool)
+                ? onlyField
+                : null;
             _canAttachToChild = FindType(RendererResolverTypeName)?.GetMethod(
                 GetSearchRootsMethodName,
                 BindingFlags.Public | BindingFlags.Static,
@@ -414,12 +502,12 @@ namespace NativeFTManager.Infra
             return find;
         }
 
-        /// <summary>UE変換の型を引き、引数と戻り値の型が合うときだけメソッドを返す</summary>
-        private static MethodInfo ResolveConversion()
+        /// <summary>UE変換の型から名前でメソッドを引き、引数と戻り値の型が合うときだけ返す</summary>
+        private static MethodInfo ResolveConversion(string methodName)
         {
             var conversion = FindType(ConversionTypeName);
             var convert = conversion?.GetMethod(
-                ConvertArkitShapesMethodName,
+                methodName,
                 BindingFlags.Public | BindingFlags.Static,
                 null,
                 new[] { typeof(SkinnedMeshRenderer) },

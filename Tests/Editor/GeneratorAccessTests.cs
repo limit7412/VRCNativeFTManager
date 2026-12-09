@@ -192,6 +192,81 @@ namespace NativeFTManager.Tests
                 .Select(assembly => assembly.GetType(fullName, false))
                 .FirstOrDefault(type => type != null);
         }
+        [Test]
+        public void EnableUnifiedExpressionsOnlyGeneration_TurnsOnTheGeneratorField_WhenTheGeneratorHasIt()
+        {
+            var root = new GameObject("Avatar");
+            try
+            {
+                var generator = root.AddComponent(FindType(GeneratorAccess.ComponentTypeName));
+                var field = generator.GetType().GetField(GeneratorAccess.GenerateUnifiedExpressionsOnlyFieldName);
+
+                // UE専用シェイプキーの生成は、依存の下限（0.2.3）より後の版で加わった。
+                // 下限の版ではフィールドが無く、何も切り替えないことを確かめる
+                Assert.That(GeneratorAccess.CanEnableUnifiedExpressionsOnlyGeneration, Is.EqualTo(field != null));
+                if (field == null)
+                {
+                    Assert.That(GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(root), Is.False);
+                    return;
+                }
+
+                Assert.That(field.GetValue(generator), Is.False);
+
+                Assert.That(GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(root), Is.True);
+                Assert.That(field.GetValue(generator), Is.True);
+
+                // すでにオンなら、そのままにして切り替えたとは報告しない
+                Assert.That(GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(root), Is.False);
+                Assert.That(field.GetValue(generator), Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void GenerateUnifiedExpressionsOnlyShapes_AddsUeOnlyShapes_WhenTheGeneratorPublishesIt()
+        {
+            var method = FindType(GeneratorAccess.ConversionTypeName).GetMethod(
+                GeneratorAccess.GenerateUnifiedExpressionsOnlyShapesMethodName,
+                new[] { typeof(SkinnedMeshRenderer) });
+            Assert.That(GeneratorAccess.CanGenerateUnifiedExpressionsOnlyShapes, Is.EqualTo(method != null));
+
+            var mesh = new Mesh
+            {
+                vertices = new[] { new Vector3(-1f, 0f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0f) },
+                triangles = new[] { 0, 1, 2 },
+            };
+            mesh.AddBlendShapeFrame("瞳小", 100f, new[] { Vector3.up, Vector3.up, Vector3.zero }, null, null);
+            var gameObject = new GameObject("Body");
+            try
+            {
+                var renderer = gameObject.AddComponent<SkinnedMeshRenderer>();
+                renderer.sharedMesh = mesh;
+
+                var generated = GeneratorAccess.GenerateUnifiedExpressionsOnlyShapes(renderer);
+
+                if (method == null)
+                {
+                    // 下限の版では生成を公開していないので、メッシュに触れずnullを返す
+                    Assert.That(generated, Is.Null);
+                    Assert.That(renderer.sharedMesh, Is.SameAs(mesh));
+                    return;
+                }
+
+                Assert.That(generated, Does.Contain("EyeConstrictLeft").And.Contain("EyeConstrictRight"));
+                Assert.That(renderer.sharedMesh, Is.Not.SameAs(mesh));
+                Assert.That(mesh.blendShapeCount, Is.EqualTo(1));
+                Object.DestroyImmediate(renderer.sharedMesh);
+            }
+            finally
+            {
+                Object.DestroyImmediate(gameObject);
+                Object.DestroyImmediate(mesh);
+            }
+        }
+
 #else
         [Test]
         public void IsInstalled_WithoutGenerator_IsFalse()
@@ -215,6 +290,10 @@ namespace NativeFTManager.Tests
                 Assert.That(GeneratorAccess.ConvertToUnifiedExpressions(null), Is.Null);
                 Assert.That(GeneratorAccess.CanSetOutputNaming, Is.False);
                 Assert.That(GeneratorAccess.EnableUnifiedExpressionsOutput(root), Is.False);
+                Assert.That(GeneratorAccess.CanGenerateUnifiedExpressionsOnlyShapes, Is.False);
+                Assert.That(GeneratorAccess.GenerateUnifiedExpressionsOnlyShapes(null), Is.Null);
+                Assert.That(GeneratorAccess.CanEnableUnifiedExpressionsOnlyGeneration, Is.False);
+                Assert.That(GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(root), Is.False);
                 Assert.That(GeneratorAccess.CanAttachToChild, Is.False);
                 Assert.That(GeneratorAccess.Attach(root, "Attach"), Is.Null);
             }
