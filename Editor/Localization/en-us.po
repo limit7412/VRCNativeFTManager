@@ -209,6 +209,15 @@ msgstr "The avatar has a Generator component, so when this is on, the output nam
 msgid "inspector.convert_arkit_to_ue.outdated"
 msgstr "The Generator in the project is a version without the UE conversion, so Convert ARKit to UE has no effect. Update the Generator."
 
+msgid "inspector.generate_ue_only"
+msgstr "Also Generate UE-only Shape Keys"
+
+msgid "inspector.generate_ue_only.tooltip"
+msgstr "Also adds the Unified Expressions shape keys that have no ARKit counterpart (CheekSuck, JawBackward, the tongue movements and so on) to the face mesh during the build only, before the Set is built. Keys that can be made from existing shape keys are made from them, and some keys around the mouth are made by moving vertices. Keys without a source shape key are not made. The original mesh is not changed. When the avatar has a Generator component, the same setting of the Generator is turned on during the build only (the Generator settings in the scene are not changed). Has no effect while Convert ARKit to UE is off"
+
+msgid "inspector.generate_ue_only.outdated"
+msgstr "The Generator in the project is a version that cannot generate the UE-only shape keys, so Also Generate UE-only Shape Keys has no effect. Update the Generator."
+
 msgid "inspector.attach_generator"
 msgstr "Create Shape Keys from MMD Shape Keys (Attach Plugin)"
 
