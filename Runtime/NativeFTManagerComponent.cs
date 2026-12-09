@@ -66,6 +66,13 @@ namespace NativeFTManager
         [Tooltip("Add Unified Expressions shape keys converted from the ARKit shape keys to the face mesh at build time before making the Set. When the avatar has a Generator component, its output naming is switched from ARKit to Both at build time instead")]
         public bool convertArkitToUnifiedExpressions = true;
 
+        // 「UE専用シェイプキーを追加で生成する」。ARKitに対応する名前が無いUnified Expressionsのシェイプキーも、Setを作る前にビルド用の複製へ足す。
+        // 「ARKitをUEに変換」の下位の設定で、そちらがオフなら効かない。
+        // アバターにGeneratorのコンポーネントがあるときは、ビルド用の複製の上でGeneratorの同じ設定をオンにする。
+        // 足したシェイプキーはSetに入り、表情補正の対象にもなるので、既定はオフにしておく
+        [Tooltip("Also add the Unified Expressions shape keys that have no ARKit counterpart to the face mesh at build time before making the Set. Works only while Convert ARKit to UE is on. When the avatar has a Generator component, the same setting of the Generator is turned on at build time instead")]
+        public bool generateUnifiedExpressionsOnlyShapes = false;
+
         // 表情補正（仕様書5.4、M2）。M1で保存したコンポーネントの挙動を変えないよう、初期化子は無効にしておく。
         // 追加したてのコンポーネントには、Resetで既定値（すべて有効）を入れる
 

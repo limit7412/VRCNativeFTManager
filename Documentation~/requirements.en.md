@@ -36,6 +36,9 @@ When "Convert ARKit to UE" in the inspector is on (the default), Unified Express
 The conversion is the same as the Generator's UE output naming, so keys that UE splits into left/right or upper/lower, such as browInnerUp and cheekPuff, each get their own split shape.
 It needs a Generator version that publishes the conversion. With an older version, nothing is converted and the ARKit-named shapes are assigned as they are.
 When the avatar has a Generator component, the output naming of the Generator is switched from ARKit to Both on the build copy. The Generator then outputs both the shape keys it makes from the MMD shape keys and the existing ARKit-named shape keys under UE names as well, and writes the Set preferring the UE names. The ARKit names are kept so that animations and other tools driven by ARKit names keep working. When the output naming of the Generator is UE or Both, that setting is used. The Generator settings in the scene are not changed.
+
+Turning on "Also Generate UE-only Shape Keys" in the inspector (off by default) also adds the Unified Expressions shape keys that have no ARKit counterpart to the build copy of the same meshes.
+It needs a Generator version that can generate the UE-only shape keys. With a version that cannot, the item is grayed out and nothing is added even when it is on.
 An old Generator that lacks the field needed for the integration is treated as not installed.
 
 Whether to use the Generator is up to each avatar.

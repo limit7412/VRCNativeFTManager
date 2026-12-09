@@ -84,6 +84,13 @@ namespace NativeFTManager.UseCase
                 if (primary.convertArkitToUnifiedExpressions)
                 {
                     ShapeMappedSetReader.ConvertToUnifiedExpressions(descriptor);
+
+                    // 「UE専用シェイプキーを追加で生成する」がオンなら、ARKitに対応する名前が無いUE名のシェイプキーも足す。
+                    // 対応表はそれらのキーをキー名のシェイプへ割り当てるので、足した分がそのままSetに入る
+                    if (primary.generateUnifiedExpressionsOnlyShapes)
+                    {
+                        ShapeMappedSetReader.GenerateUnifiedExpressionsOnlyShapes(descriptor);
+                    }
                 }
 
                 var mapped = ShapeMappedSetReader.Read(descriptor);

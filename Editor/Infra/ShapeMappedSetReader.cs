@@ -82,6 +82,24 @@ namespace NativeFTManager.Infra
         }
 
         /// <summary>
+        /// Setを作るのと同じメッシュへ、ARKitに対応する名前が無いUE名のシェイプキー（UE専用シェイプキー）を書き足す。
+        /// 書き足したメッシュは複製に差し替わる。ビルド用の複製にだけ使う。
+        /// GeneratorがUE専用シェイプキーの生成を公開していない版なら何もしない
+        /// </summary>
+        public static void GenerateUnifiedExpressionsOnlyShapes(VRCAvatarDescriptor descriptor)
+        {
+            if (descriptor == null || !GeneratorAccess.CanGenerateUnifiedExpressionsOnlyShapes)
+            {
+                return;
+            }
+
+            foreach (var renderer in GetSourceRenderers(descriptor))
+            {
+                GeneratorAccess.GenerateUnifiedExpressionsOnlyShapes(renderer);
+            }
+        }
+
+        /// <summary>
         /// Setが動かすメッシュをDescriptorのFace Tracking Meshesへ加え、Face Trackingを有効にする。ビルド用の複製にだけ使う
         /// </summary>
         public static void AddToDescriptor(VRCAvatarDescriptor descriptor, ShapeMappedSetSource source)

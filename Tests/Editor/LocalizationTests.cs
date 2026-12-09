@@ -88,6 +88,8 @@ namespace NativeFTManager.Tests
             "inspector.undo.attach_generator",
             "inspector.convert_arkit_to_ue.generator_component",
             "inspector.convert_arkit_to_ue.outdated",
+            "inspector.generate_ue_only",
+            "inspector.generate_ue_only.outdated",
             "inspector.section.toggles",
             "inspector.menu.generated",
             "inspector.menu.expand",

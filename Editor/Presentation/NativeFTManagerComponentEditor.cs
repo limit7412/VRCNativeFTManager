@@ -70,6 +70,7 @@ namespace NativeFTManager.Presentation
         private SerializedProperty _visemeDampenAmount;
         private SerializedProperty _autoSetShapeKeys;
         private SerializedProperty _convertArkitToUnifiedExpressions;
+        private SerializedProperty _generateUnifiedExpressionsOnlyShapes;
         private SerializedProperty _enableEmulation;
         private SerializedProperty _enableLimits;
         private SerializedProperty _enableEyeSync;
@@ -104,6 +105,8 @@ namespace NativeFTManager.Presentation
             _autoSetShapeKeys = serializedObject.FindProperty(nameof(NativeFTManagerComponent.autoSetShapeKeys));
             _convertArkitToUnifiedExpressions = serializedObject.FindProperty(
                 nameof(NativeFTManagerComponent.convertArkitToUnifiedExpressions));
+            _generateUnifiedExpressionsOnlyShapes = serializedObject.FindProperty(
+                nameof(NativeFTManagerComponent.generateUnifiedExpressionsOnlyShapes));
             _enableEmulation = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableEmulation));
             _enableLimits = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableLimits));
             _enableEyeSync = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableEyeSync));
@@ -159,6 +162,7 @@ namespace NativeFTManager.Presentation
             }
 
             DrawConvertArkitToUnifiedExpressions();
+            DrawGenerateUnifiedExpressionsOnlyShapes();
             DrawAttachGeneratorButton();
 
             EditorGUILayout.Space();
@@ -240,6 +244,44 @@ namespace NativeFTManager.Presentation
             {
                 // Generatorが無いときはW-20で案内するので、ここでは古い版のときだけ出す
                 EditorGUILayout.HelpBox(S("inspector.convert_arkit_to_ue.outdated"), MessageType.None);
+            }
+        }
+
+        /// <summary>
+        /// 「UE専用シェイプキーを追加で生成する」。「ARKitをUEに変換」の下位の設定なので、さらに字下げして置く。
+        /// 「ARKitをUEに変換」が使えないかオフのとき、またはGeneratorがUE専用シェイプキーの生成を持たない版のときはグレーアウトする。
+        /// アバターにGeneratorのコンポーネントがあるときは、生成の代わりにGeneratorの同じ設定をオンにする。
+        /// どの場合も値は書き換えない
+        /// </summary>
+        private void DrawGenerateUnifiedExpressionsOnlyShapes()
+        {
+            bool generatorComponent = _report != null && _report.Generator == GeneratorPresence.Present;
+            bool convertSupported = generatorComponent
+                ? GeneratorAccess.CanSetOutputNaming
+                : GeneratorAccess.CanConvertToUnifiedExpressions;
+            bool supported = convertSupported
+                             && (generatorComponent
+                                 ? GeneratorAccess.CanEnableUnifiedExpressionsOnlyGeneration
+                                 : GeneratorAccess.CanGenerateUnifiedExpressionsOnlyShapes);
+            bool usable = supported
+                          && (_autoSetShapeKeys.hasMultipleDifferentValues || _autoSetShapeKeys.boolValue)
+                          && (_convertArkitToUnifiedExpressions.hasMultipleDifferentValues
+                              || _convertArkitToUnifiedExpressions.boolValue);
+
+            EditorGUI.indentLevel += 2;
+            using (new EditorGUI.DisabledScope(!usable))
+            {
+                EditorGUILayout.PropertyField(
+                    _generateUnifiedExpressionsOnlyShapes,
+                    G("inspector.generate_ue_only"));
+            }
+
+            EditorGUI.indentLevel -= 2;
+
+            if (convertSupported && !supported)
+            {
+                // UE変換にも対応していない版のときは、「ARKitをUEに変換」の案内が更新を促すので重ねて出さない
+                EditorGUILayout.HelpBox(S("inspector.generate_ue_only.outdated"), MessageType.None);
             }
         }
 
