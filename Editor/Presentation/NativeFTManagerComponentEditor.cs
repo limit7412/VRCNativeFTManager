@@ -552,7 +552,6 @@ namespace NativeFTManager.Presentation
             EditorGUILayout.LabelField(S("inspector.section.eye_look_range"), EditorStyles.boldLabel);
 
             var enabled = _eyeLookRange.FindPropertyRelative(nameof(EyeLookRangeSettings.enabled));
-            var initialized = _eyeLookRange.FindPropertyRelative(nameof(EyeLookRangeSettings.initialized));
             var angles = EyeLookRangeAngleFields.Select(field => _eyeLookRange.FindPropertyRelative(field)).ToArray();
 
             // 複数選択のあいだは、アバターごとに値が違うのでDescriptorの値を読まない
@@ -563,11 +562,9 @@ namespace NativeFTManager.Presentation
 
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.PropertyField(enabled, G("inspector.eye_look_range.enabled"));
-            if (EditorGUI.EndChangeCheck() && enabled.boolValue && _report != null && !initialized.boolValue)
+            if (EditorGUI.EndChangeCheck() && enabled.boolValue)
             {
-                // 初めて有効にしたときは、今の可動域から調整を始められるようDescriptorの値を入れる
-                LoadEyeLookAngles(angles, current);
-                initialized.boolValue = true;
+                InitializeEyeLookRanges();
             }
 
             bool overriding = enabled.boolValue && !enabled.hasMultipleDifferentValues;
@@ -600,6 +597,41 @@ namespace NativeFTManager.Presentation
                 // プレビューは角度を毎フレーム読む。値を書き込んだ後でシーンビューを描き直す
                 EditorApplication.delayCall += SceneView.RepaintAll;
             }
+        }
+
+        /// <summary>
+        /// 上書きを初めて有効にしたコンポーネントへ、今の可動域から調整を始められるようDescriptorの値を入れる。
+        /// 複数選択ではアバターごとに値が違うので、選んでいるコンポーネントごとに自分のアバターのDescriptorから読む。
+        /// 入れずに有効にすると、角度が0°のままビルドで書き込まれ、目が動かなくなる
+        /// </summary>
+        private void InitializeEyeLookRanges()
+        {
+            serializedObject.ApplyModifiedProperties();
+            foreach (var selected in targets)
+            {
+                var component = selected as NativeFTManagerComponent;
+                if (component == null)
+                {
+                    continue;
+                }
+
+                var single = new SerializedObject(component);
+                var range = single.FindProperty(nameof(NativeFTManagerComponent.eyeLookRange));
+                var initialized = range.FindPropertyRelative(nameof(EyeLookRangeSettings.initialized));
+                if (initialized.boolValue)
+                {
+                    continue;
+                }
+
+                var descriptor = component.GetComponentInParent<VRCAvatarDescriptor>(true);
+                LoadEyeLookAngles(
+                    EyeLookRangeAngleFields.Select(field => range.FindPropertyRelative(field)).ToArray(),
+                    descriptor != null ? FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor) : null);
+                initialized.boolValue = true;
+                single.ApplyModifiedProperties();
+            }
+
+            serializedObject.Update();
         }
 
         /// <summary>
