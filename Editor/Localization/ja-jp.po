@@ -195,7 +195,7 @@ msgid "inspector.auto_set_shape_keys"
 msgstr "シェイプキーを自動でセット"
 
 msgid "inspector.auto_set_shape_keys.tooltip"
-msgstr "ビルド時にシェイプキーをBlendshapes Setへ自動で割り当てます。アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあれば、そのSet書き込みをビルド中だけ有効にします（シーンのGeneratorの設定は変わりません）。無ければ、DescriptorにSetが1つも無いときに限り、Generatorの対応表で顔のメッシュのARKitシェイプからSetを作ります"
+msgstr "ビルド時にシェイプキーをBlendshapes Setへ自動で割り当てます。アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあれば、そのSet書き込みをビルド中だけ有効にします（シーンのGeneratorの設定は変わりません）。無ければ、DescriptorにSetが1つも無いときに限り、本製品の対応表で顔のメッシュのARKitシェイプからSetを作ります（Generatorが無くても作ります）"
 
 msgid "inspector.convert_arkit_to_ue"
 msgstr "ARKitをUEに変換"
@@ -207,7 +207,7 @@ msgid "inspector.convert_arkit_to_ue.generator_component"
 msgstr "アバターにGeneratorのコンポーネントがあるので、オンのときはビルド中だけGeneratorの出力名をARKitから「両方」に切り替えます。Generatorの出力名がARKit以外なら、その設定に従います。"
 
 msgid "inspector.convert_arkit_to_ue.outdated"
-msgstr "プロジェクトのGeneratorがUE変換に対応していない版なので、「ARKitをUEに変換」は効きません。Generatorを更新してください。"
+msgstr "アバターのGeneratorが出力名の切り替えに対応していない古い版なので、「ARKitをUEに変換」は効きません。Generatorを更新してください。"
 
 msgid "inspector.generate_ue_only"
 msgstr "UE専用シェイプキーを追加で生成する"
@@ -881,7 +881,7 @@ msgid "diag.W-20"
 msgstr "[KxNFTM-W-20] ARKit BlendShape Generatorがプロジェクトに導入されていません"
 
 msgid "diag.W-20:description"
-msgstr "Kx VRC ARKit BlendShape Generatorがプロジェクトに見つからないか、連携に必要な機能を持たない古い版です。Generatorとの連携を止めて、Descriptorにある既存のSetだけを分割します。「シェイプキーを自動でセット」と「ARKitをUEに変換」は効かないためグレーアウトしています。booth版は、zipに同梱したVRCARKitBlendShapeGeneratorのunitypackageを取り込むか、インスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」を押してください。VCC版は、VCCでプロジェクトの依存を解決し直してください。"
+msgstr "Kx VRC ARKit BlendShape Generatorがプロジェクトに見つからないか、連携に必要な機能を持たない古い版です。DescriptorにあるSetの分割と、元からARKit名・UE名のシェイプキーを持つアバターでのSetの作成（「ARKitをUEに変換」を含む）は、Generatorが無くても行います。MMDやVRChatの表情からARKitのシェイプキーを作るには、Generatorが要ります。「UE専用シェイプキーを追加で生成する」もGeneratorが無いと効かないため、グレーアウトしています。booth版はGeneratorを同梱していないので、必要ならインスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」を押してください。VCC版は、VCCでプロジェクトの依存を解決し直してください。"
 
 msgid "diag.I-07"
 msgstr "[KxNFTM-I-07] 目の設定をフェイストラッキング向けにしました"

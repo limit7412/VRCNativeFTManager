@@ -77,7 +77,7 @@ namespace NativeFTManager.UseCase
 
             if (sets.Count == 0 && !state.GeneratorPresent && primary.autoSetShapeKeys)
             {
-                // Setが1つも無く、Generatorのコンポーネントも無いときは、Generatorの対応表でメッシュのシェイプからSetを作る。
+                // Setが1つも無く、Generatorのコンポーネントも無いときは、本製品の対応表でメッシュのシェイプからSetを作る。
                 // MAのマージとGeneratorの後なので、ビルド中に加わったシェイプも読む。
                 // 「ARKitをUEに変換」がオンなら、先にARKit名のシェイプキーからUE名のシェイプキーを書き足す。
                 // 対応表はUE名を優先するので、左右や上下に分かれるキーにはそれぞれ別のシェイプが入る

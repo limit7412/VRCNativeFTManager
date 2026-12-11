@@ -24,17 +24,17 @@ namespace NativeFTManager.Infra
     }
 
     /// <summary>
-    /// Descriptorに1つもSetが無いときに、Generatorの対応表でメッシュのシェイプからSetを作る（仕様書5.1）
+    /// Descriptorに1つもSetが無いときに、本製品の対応表（ShapeMappingTable）でメッシュのシェイプからSetを作る（仕様書5.1）
     ///
     /// 読むメッシュは、DescriptorのFace Tracking Meshesに入っていればそれら、空ならリップシンクのメッシュ。
-    /// どちらも無い、Generatorが対応表を公開していない、または割り当てが1つも無いときはnullを返し、
+    /// どちらも無い、または割り当てが1つも無いときはnullを返し、
     /// 呼び出し側は従来どおりE-03にする
     /// </summary>
     internal static class ShapeMappedSetReader
     {
         public static ShapeMappedSetSource Read(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null || !GeneratorAccess.CanMapShapes)
+            if (descriptor == null)
             {
                 return null;
             }
@@ -59,25 +59,24 @@ namespace NativeFTManager.Infra
                 }
             }
 
-            var set = ShapeMappedSet.Create(GeneratorAccess.FindBlendShapeNames(shapeNames));
+            var set = ShapeMappedSet.Create(ShapeMappingTable.FindBlendShapeNames(shapeNames));
             return set != null ? new ShapeMappedSetSource(set, renderers) : null;
         }
 
         /// <summary>
         /// Setを作るのと同じメッシュで、ARKit名のシェイプキーからUE名のシェイプキーを書き足す（仕様書5.1）。
-        /// 書き足したメッシュは複製に差し替わる。ビルド用の複製にだけ使う。
-        /// Generatorが変換を公開していない版なら何もしない
+        /// 書き足したメッシュは複製に差し替わる。ビルド用の複製にだけ使う
         /// </summary>
         public static void ConvertToUnifiedExpressions(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null || !GeneratorAccess.CanConvertToUnifiedExpressions)
+            if (descriptor == null)
             {
                 return;
             }
 
             foreach (var renderer in GetSourceRenderers(descriptor))
             {
-                GeneratorAccess.ConvertToUnifiedExpressions(renderer);
+                UnifiedExpressionsConverter.Convert(renderer);
             }
         }
 
