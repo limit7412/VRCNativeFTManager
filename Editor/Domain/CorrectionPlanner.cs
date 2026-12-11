@@ -145,6 +145,12 @@ namespace NativeFTManager.Domain
                 gates.Add(visemeGate);
             }
 
+            var visemeLimitGate = VisemeLimit.GetGate(toggles);
+            if (visemeLimitGate != null)
+            {
+                gates.Add(visemeLimitGate);
+            }
+
             return gates;
         }
 
@@ -152,9 +158,11 @@ namespace NativeFTManager.Domain
         /// <param name="toggles">トグル</param>
         /// <param name="excludedRules">個別に外した規則のid</param>
         /// <param name="existingInstructions">Descriptorに元からあるCustom式の命令数</param>
-        /// <param name="lipSyncShapes">DescriptorのLip Sync（Viseme Blend Shape）のシェイプ。Visemesのトグルが口パクを止める対象に加える</param>
+        /// <param name="lipSyncShapes">
+        /// DescriptorのLip Sync（Viseme Blend Shape）のシェイプ。VisemesとViseme Limitのトグルが口パクを抑える対象に加える
+        /// </param>
         /// <param name="allSets">
-        /// Descriptorへ書くSetの全体（分割しなかったSetを含む）。Visemesのトグルは、ここのビゼーム対応を対象にし、
+        /// Descriptorへ書くSetの全体（分割しなかったSetを含む）。VisemesとViseme Limitのトグルは、ここのビゼーム対応を対象にし、
         /// ここのFTのキーに割り当てたシェイプを対象から外す。nullならsetsを使う
         /// </param>
         /// <param name="customRules">カスタム補正の規則。規則表より前に並べる</param>
@@ -229,50 +237,79 @@ namespace NativeFTManager.Domain
                 }
             }
 
-            PlanVisemeSuppression(allSets ?? sets, toggles, lipSyncShapes, budget, behaviors, gates, dropped, ref instructions);
+            // Visemesのトグルで口パクを止める上限0（仕様書5.5）と、Viseme Limitのトグルで口の開きに応じて弱める上限。
+            // 対象のシェイプは同じなので、1度だけ集める
+            var visemeShapes = VisemeSuppression.GetTargetShapes(allSets ?? sets, lipSyncShapes);
+            if (VisemeSuppression.IsPossible(toggles))
+            {
+                PlanVisemeLimits(
+                    VisemeSuppression.RuleId,
+                    VisemeSuppression.Expression,
+                    VisemeSuppression.GetGate(toggles),
+                    visemeShapes,
+                    budget,
+                    behaviors,
+                    gates,
+                    dropped,
+                    ref instructions);
+            }
+
+            if (VisemeLimit.IsPossible(toggles))
+            {
+                PlanVisemeLimits(
+                    VisemeLimit.RuleId,
+                    VisemeLimit.GetExpression(toggles.Features.VisemeLimitStrength),
+                    VisemeLimit.GetGate(toggles),
+                    visemeShapes,
+                    budget,
+                    behaviors,
+                    gates,
+                    dropped,
+                    ref instructions);
+            }
 
             return new CorrectionPlan(behaviors, gates, missing, dropped, instructions, missingShapes);
         }
 
         /// <summary>
-        /// Visemesのトグルで口パクを止めるLimitBlendshapeMax（仕様書5.5）。表情補正の規則と同じ命令数の予算に入れ、
-        /// 超えるなら規則と同じく落としてW-12で知らせる。止めるシェイプが無ければ何も作らない
+        /// ビゼームが動かすシェイプへ置くLimitBlendshapeMax。表情補正の規則と同じ命令数の予算に入れ、
+        /// 超えるなら規則と同じく落としてW-12で知らせる。対象のシェイプが無ければ何も作らない
         /// </summary>
-        private static void PlanVisemeSuppression(
-            IReadOnlyList<FaceTrackingSetData> sets,
-            ToggleSet toggles,
-            IEnumerable<string> lipSyncShapes,
+        private static void PlanVisemeLimits(
+            string ruleId,
+            string expression,
+            GateSlot gate,
+            IReadOnlyList<string> shapes,
             int budget,
             List<CorrectionBehaviorPlan> behaviors,
             List<GateSlot> gates,
             List<string> dropped,
             ref int instructions)
         {
-            if (!VisemeSuppression.IsPossible(toggles))
-            {
-                return;
-            }
-
-            var shapes = VisemeSuppression.GetTargetShapes(sets, lipSyncShapes);
             if (shapes.Count == 0)
             {
                 return;
             }
 
-            var gate = VisemeSuppression.GetGate(toggles);
-            int cost = CustomExpression.Analyze(VisemeSuppression.Expression).Instructions * shapes.Count;
+            var info = CustomExpression.Analyze(expression);
+            if (!info.IsValid)
+            {
+                throw new InvalidOperationException($"rule {ruleId}: {info.Error}");
+            }
+
+            int cost = info.Instructions * shapes.Count;
             if (instructions + cost > budget)
             {
-                dropped.Add(VisemeSuppression.RuleId);
+                dropped.Add(ruleId);
                 return;
             }
 
             instructions += cost;
             behaviors.AddRange(shapes.Select(shape => new CorrectionBehaviorPlan(
-                VisemeSuppression.RuleId,
+                ruleId,
                 CorrectionMode.LimitMax,
                 shape,
-                VisemeSuppression.Expression,
+                expression,
                 gate?.SetName)));
             if (gate != null)
             {

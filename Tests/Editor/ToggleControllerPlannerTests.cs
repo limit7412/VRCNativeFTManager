@@ -238,6 +238,23 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void Build_VisemeLimitGate_LimitsOnlyWhileLipTrackingAndTheToggleIsOn()
+        {
+            var toggles = CreateUeToggles();
+            var plan = ToggleControllerPlanner.Build(toggles, CorrectionPlanner.GetPossibleGates(toggles, new string[0]));
+
+            var layer = plan.FindGateLayer(VisemeLimit.GateKey);
+            Assert.That(layer, Is.Not.Null);
+            Assert.That(
+                layer.TransitionsFrom(ToggleLayerPlan.OffState).Select(Describe),
+                Is.EqualTo(new[]
+                {
+                    "Off->On: KxNFTM/FaceTracking & KxNFTM/LipTracking & KxNFTM/VisemeLimit",
+                }));
+            Assert.That(plan.GateWeights[VisemeLimit.GateKey], Is.EqualTo(0f), "Viseme Limitの既定はオフ（口パクを弱めない）");
+        }
+
+        [Test]
         public void Build_HiddenVisemesDefaultingToOff_GatesOnFaceAndLipTracking()
         {
             var toggles = CreateUeToggles(new ToggleSettings(NativeFTToggle.Visemes, false, false));
@@ -273,7 +290,7 @@ namespace NativeFTManager.Tests
                 Is.EqualTo(new[] { "Face Tracking", "Eye Tracking", "Lip Tracking", "Pupil", "Visemes" }));
             Assert.That(
                 menu.Settings.Select(t => t.Label),
-                Is.EqualTo(new[] { "Emulation", "Limits", "Eye Sync" }));
+                Is.EqualTo(new[] { "Emulation", "Limits", "Eye Sync", "Viseme Limit" }));
         }
     }
 }

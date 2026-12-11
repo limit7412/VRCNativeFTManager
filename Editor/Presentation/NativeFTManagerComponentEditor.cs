@@ -74,6 +74,8 @@ namespace NativeFTManager.Presentation
         private SerializedProperty _enableEmulation;
         private SerializedProperty _enableLimits;
         private SerializedProperty _enableEyeSync;
+        private SerializedProperty _enableVisemeLimit;
+        private SerializedProperty _visemeLimitStrength;
         private SerializedProperty _customCorrections;
         private SerializedProperty _faceEmoSuppression;
         private SerializedProperty _sensitivity;
@@ -110,6 +112,8 @@ namespace NativeFTManager.Presentation
             _enableEmulation = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableEmulation));
             _enableLimits = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableLimits));
             _enableEyeSync = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableEyeSync));
+            _enableVisemeLimit = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableVisemeLimit));
+            _visemeLimitStrength = serializedObject.FindProperty(nameof(NativeFTManagerComponent.visemeLimitStrength));
             _customCorrections = serializedObject.FindProperty(nameof(NativeFTManagerComponent.customCorrections));
             _faceEmoSuppression = serializedObject.FindProperty(nameof(NativeFTManagerComponent.faceEmoSuppression));
             _sensitivity = serializedObject.FindProperty(nameof(NativeFTManagerComponent.sensitivity));
@@ -367,6 +371,7 @@ namespace NativeFTManager.Presentation
             EditorGUILayout.PropertyField(_enableEmulation, G("inspector.enable_emulation"));
             EditorGUILayout.PropertyField(_enableLimits, G("inspector.enable_limits"));
             EditorGUILayout.PropertyField(_enableEyeSync, G("inspector.enable_eye_sync"));
+            DrawVisemeLimit();
 
             _showRules = EditorGUILayout.Foldout(_showRules, S("inspector.corrections.rules"), true);
             if (!_showRules)
@@ -403,6 +408,32 @@ namespace NativeFTManager.Presentation
             }
 
             EditorGUI.indentLevel--;
+        }
+
+        /// <summary>
+        /// Viseme Limit。強さは補正を作るときだけ出す。
+        /// ヒエラルキーのメニューにトグルのMenu Itemが無いと、既定値のオフに固定されて効かないので、足し方を案内する
+        /// </summary>
+        private void DrawVisemeLimit()
+        {
+            EditorGUILayout.PropertyField(_enableVisemeLimit, G("inspector.enable_viseme_limit"));
+            if (!_enableVisemeLimit.boolValue && !_enableVisemeLimit.hasMultipleDifferentValues)
+            {
+                return;
+            }
+
+            EditorGUI.indentLevel++;
+            EditorGUILayout.PropertyField(_visemeLimitStrength, G("inspector.viseme_limit_strength"));
+            EditorGUI.indentLevel--;
+
+            if (IsHierarchyMenu()
+                && !serializedObject.isEditingMultipleObjects
+                && _report != null
+                && _report.Menu != null
+                && !_report.Menu.Contains(NativeFTToggle.VisemeLimit))
+            {
+                EditorGUILayout.HelpBox(S("inspector.viseme_limit.no_menu_item"), MessageType.Info);
+            }
         }
 
         /// <summary>

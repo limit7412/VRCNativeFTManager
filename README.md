@@ -27,9 +27,9 @@ zipからの手動インストールとbooth版（unitypackage）の手順、お
 
 1. ヒエラルキーでアバターを右クリックし、「Kx VRC NativeFT Manager」の `Kx NativeFT Manager` を選ぶ。アバター直下にコンポーネントを付けたオブジェクトができ、その子にEXメニューの「Face Tracking」（MA Menu InstallerとMA Menu Itemの階層）ができる
 2. 必要なら、インスペクタとヒエラルキーのMenu Itemで設定を変える。項目の意味は[設定項目](Documentation~/settings.md)にある
-3. アップロードする。EXメニューの「Face Tracking」から、フェイストラッキング全体（Face Tracking）・目（Eye Tracking）・口（Lip Tracking）・瞳孔（Pupil）・ビゼーム（Visemes）を切り替える。表情補正の切り替え（Emulation・Limits・Eye Sync）は、その下の「Settings」にある
+3. アップロードする。EXメニューの「Face Tracking」から、フェイストラッキング全体（Face Tracking）・目（Eye Tracking）・口（Lip Tracking）・瞳孔（Pupil）・ビゼーム（Visemes）を切り替える。表情補正の切り替え（Emulation・Limits・Eye Sync・Viseme Limit）は、その下の「Settings」にある
 
-追加した直後は、トグルをすべてメニューに出し、表情補正（エミュレーション・制限・Eye Sync）をすべて作る設定になっています。
+追加した直後は、トグルをすべてメニューに出し、表情補正（エミュレーション・制限・Eye Sync・Viseme Limit）をすべて作る設定になっています。
 DescriptorのBlendshapes Setは、アバターにKx VRC ARKit BlendShape Generatorがあればビルド中にGeneratorが書きます。無ければDescriptorのSetをそのまま使い、Setが1つも無いときは顔のメッシュのARKit名・UE名のシェイプからビルド中に作ります。元からARKitのシェイプを持つアバターなら、オートフィルを押さなくてかまいません。
 既存のオブジェクト（アバタールートを含む）へ「Add Component」で付けることもできますが、その場合のEXメニューはビルド時に作られ、ヒエラルキーでは編集できません（[EXメニュー](Documentation~/settings.md#exメニュー)）。
 

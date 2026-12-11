@@ -85,6 +85,17 @@ namespace NativeFTManager
         [Tooltip("Generate Eye Sync, which closes both eyelids together")]
         public bool enableEyeSync;
 
+        // Viseme Limit。口を開けたまま話すと、トラッキングの口にビゼームが重なって開きすぎる。
+        // 口の開き（JawOpen）に応じてビゼームのシェイプの上限を下げる。
+        // 追加前に保存したコンポーネントの挙動を変えないよう初期化子は無効にし、追加したてのものにはResetで入れる
+
+        [Tooltip("Generate Viseme Limit, which weakens the visemes the more the tracked mouth is open")]
+        public bool enableVisemeLimit;
+
+        [Tooltip("How much Viseme Limit weakens the visemes when the mouth is fully open (1 stops them completely)")]
+        [Range(0f, 1f)]
+        public float visemeLimitStrength = 1f;
+
         [Tooltip("Ids of the emulation and limit rules that are not generated")]
         public List<string> excludedRules = new List<string>();
 
@@ -153,6 +164,8 @@ namespace NativeFTManager
             enableEmulation = true;
             enableLimits = true;
             enableEyeSync = true;
+            enableVisemeLimit = true;
+            visemeLimitStrength = 1f;
             enableTrackingReapply = true;
             excludedRules = new List<string>();
             customCorrections = new List<CustomCorrectionRule>();

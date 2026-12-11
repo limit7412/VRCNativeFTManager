@@ -380,6 +380,21 @@ msgstr "Eye Sync"
 msgid "inspector.enable_eye_sync.tooltip"
 msgstr "Creates a toggle that closes both eyelids together using their average. When off, no gate Set or toggle is created"
 
+msgid "inspector.enable_viseme_limit"
+msgstr "Viseme Limit"
+
+msgid "inspector.enable_viseme_limit.tooltip"
+msgstr "Creates a toggle that weakens the visemes (mouth movement from voice) the more the tracked mouth is open. It keeps the mouth from opening too far when you speak with your mouth open. The menu default is off. When off, no gate Set or toggle is created"
+
+msgid "inspector.viseme_limit_strength"
+msgstr "Strength"
+
+msgid "inspector.viseme_limit_strength.tooltip"
+msgstr "How much the visemes are weakened when the mouth is fully open (0 to 1). 1 stops them at a fully open mouth, 0.5 halves them. 0 generates nothing"
+
+msgid "inspector.viseme_limit.no_menu_item"
+msgstr "The menu has no \"Viseme Limit\" Menu Item, so it stays off and has no effect. Add it with \"Restore deleted toggle Menu Items\" under \"Toggles\"."
+
 msgid "inspector.corrections.rules"
 msgstr "Rules (uncheck to skip)"
 

@@ -32,6 +32,9 @@ namespace NativeFTManager
         Emulation = 5,
         Limits = 6,
         EyeSync = 7,
+
+        /// <summary>口が開いているほどビゼームを抑える補正（Viseme Limit）</summary>
+        VisemeLimit = 8,
     }
 
     /// <summary>
@@ -75,13 +78,21 @@ namespace NativeFTManager
         /// </summary>
         public static ToggleSettings CreateMissing(NativeFTToggle toggle)
         {
+            // Viseme Limitは、補正を作る設定（enableVisemeLimit）が追加前のコンポーネントでは無効なので、
+            // ここでメニューに出す値にしても挙動は変わらない。設定を有効にしただけでメニューから切り替えられるよう、
+            // メニューに出し、既定値はオフにする
+            if (toggle == NativeFTToggle.VisemeLimit)
+            {
+                return new ToggleSettings(toggle, true, false);
+            }
+
             // Eye SyncはM1に無かったので無効のまま。ほかは有効で、Setの重みを変えない側になる。
             // エミュレーションと制限は、コンポーネントのenableEmulation / enableLimitsが既定でfalseなので生成されない
-            return new ToggleSettings(toggle, false, toggle != NativeFTToggle.EyeSync);
+            return new ToggleSettings(toggle, false, IsOnByDefault(toggle));
         }
 
         /// <summary>
-        /// 追加したてのコンポーネントのトグル（仕様書6.3）。すべてメニューに出し、Eye Syncだけ既定でオフにする。
+        /// 追加したてのコンポーネントのトグル（仕様書6.3）。すべてメニューに出し、Eye SyncとViseme Limitだけ既定でオフにする。
         /// 既定値はJerry's 7.0.5のExpression Parametersに合わせる。
         /// Pupilは、Jerry'sでは無効（EyeDilationEnable = 0）だが、仕様書7.1に合わせて有効にしている。
         /// Setの無いトグル（ARKitのシェイプに瞳孔が無いときのPupilなど）は、ビルド時にメニューから外れる（I-05）
@@ -91,10 +102,18 @@ namespace NativeFTManager
             var toggles = new List<ToggleSettings>();
             foreach (NativeFTToggle toggle in Enum.GetValues(typeof(NativeFTToggle)))
             {
-                toggles.Add(new ToggleSettings(toggle, true, toggle != NativeFTToggle.EyeSync));
+                toggles.Add(new ToggleSettings(toggle, true, IsOnByDefault(toggle)));
             }
 
             return toggles;
+        }
+
+        /// <summary>
+        /// 既定値がオンのトグルか。Eye SyncとViseme Limitは、オンにすると表情の出方が変わるので既定でオフにする
+        /// </summary>
+        private static bool IsOnByDefault(NativeFTToggle toggle)
+        {
+            return toggle != NativeFTToggle.EyeSync && toggle != NativeFTToggle.VisemeLimit;
         }
 
         public ToggleSettings Clone()

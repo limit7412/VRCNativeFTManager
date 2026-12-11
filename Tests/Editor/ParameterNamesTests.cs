@@ -22,6 +22,7 @@ namespace NativeFTManager.Tests
         [TestCase(NativeFTManagerParameterNames.LipTracking, "KxNFTM/LipTracking")]
         [TestCase(NativeFTManagerParameterNames.Pupil, "KxNFTM/Pupil")]
         [TestCase(NativeFTManagerParameterNames.Visemes, "KxNFTM/Visemes")]
+        [TestCase(NativeFTManagerParameterNames.VisemeLimit, "KxNFTM/VisemeLimit")]
         [TestCase(NativeFTManagerParameterNames.Emulation, "KxNFTM/Emulation")]
         [TestCase(NativeFTManagerParameterNames.Limits, "KxNFTM/Limits")]
         [TestCase(NativeFTManagerParameterNames.EyeSync, "KxNFTM/EyeSync")]

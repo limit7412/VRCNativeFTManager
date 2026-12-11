@@ -43,6 +43,9 @@ namespace NativeFTManager
         /// <summary>Eye Syncのトグル（M2）</summary>
         public const string EyeSync = Prefix + "EyeSync";
 
+        /// <summary>口が開いているほどビゼームを抑える補正のトグル</summary>
+        public const string VisemeLimit = Prefix + "VisemeLimit";
+
         /// <summary>目の感度（M4、Float）</summary>
         public const string SensitivityEye = Prefix + "Sensitivity/Eye";
 

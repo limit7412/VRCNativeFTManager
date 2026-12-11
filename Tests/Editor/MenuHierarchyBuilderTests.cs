@@ -44,6 +44,7 @@ namespace NativeFTManager.Tests
             component.enableEmulation = true;
             component.enableLimits = true;
             component.enableEyeSync = true;
+            component.enableVisemeLimit = true;
             var toggles = ComponentSettings.ResolveToggles(component);
             component.menuMode = NativeFTMenuMode.Hierarchy;
             MenuHierarchyBuilder.Expand(component, toggles, UndoName);
@@ -98,7 +99,7 @@ namespace NativeFTManager.Tests
             var settings = children.Last().GetComponent<ModularAvatarMenuItem>();
             Assert.That(settings.Control.type, Is.EqualTo(VRCExpressionsMenu.Control.ControlType.SubMenu));
             Assert.That(settings.MenuSource, Is.EqualTo(SubmenuSource.Children));
-            Assert.That(settings.transform.childCount, Is.EqualTo(3));
+            Assert.That(settings.transform.childCount, Is.EqualTo(4));
         }
 
         [Test]
@@ -140,7 +141,7 @@ namespace NativeFTManager.Tests
             MenuHierarchyBuilder.AddRadial(component, SensitivityChannel.Lip, true, UndoName);
 
             var items = MenuHierarchyBuilder.FindRoot(component).GetComponentsInChildren<ModularAvatarMenuItem>(true);
-            Assert.That(items.Length, Is.EqualTo(13));
+            Assert.That(items.Length, Is.EqualTo(14));
             foreach (var item in items)
             {
                 Assert.That(item.Control.icon, Is.Not.Null, item.gameObject.name);

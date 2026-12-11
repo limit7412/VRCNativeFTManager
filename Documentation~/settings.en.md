@@ -29,8 +29,8 @@ A component created from the right-click menu or added with Add Component starts
 
 | Target | Default |
 | --- | --- |
-| Toggles in the menu | All eight (only Eye Sync defaults to off) |
-| Corrections | Emulation, Limits and Eye Sync are all generated |
+| Toggles in the menu | All nine (only Eye Sync and Viseme Limit default to off) |
+| Corrections | Emulation, Limits, Eye Sync and Viseme Limit are all generated |
 
 ARKit shapes have no pupils, so the Pupil toggle has no Set to switch and is removed from the menu at build time (KxNFTM-I-05). If you do not want to keep it in the hierarchy, delete the Pupil Menu Item. To reduce synced bits, delete the Menu Items of toggles you do not need and turn off the corrections.
 
@@ -58,7 +58,8 @@ Face Tracking            MA Menu Installer + Menu Item (submenu)
 └ Settings               Submenu
   ├ Emulation            Toggle  KxNFTM/Emulation
   ├ Limits               Toggle  KxNFTM/Limits
-  └ Eye Sync             Toggle  KxNFTM/EyeSync
+  ├ Eye Sync             Toggle  KxNFTM/EyeSync
+  └ Viseme Limit         Toggle  KxNFTM/VisemeLimit
 ```
 
 The object names are always the English names above, whatever the editor language. The label field of each Menu Item stays empty, so the object name is shown in the Expressions Menu. To rename an item, change its object name or fill in the label of the Menu Item.
@@ -89,8 +90,9 @@ The toggles in the Expressions Menu are decided by the Menu Items in the hierarc
 | Emulation | The emulation correction. Appears under "Settings" in the Expressions Menu |
 | Limits | The limits correction. Appears under "Settings" |
 | Eye Sync | The correction that keeps both eyelids together. Appears under "Settings" |
+| Viseme Limit | The correction that weakens the visemes the more the mouth is open. Off by default. When on, while face tracking moves the mouth (Face Tracking and Lip Tracking on), visemes get smaller when you speak with your mouth open. Visemes with the mouth closed do not change. Appears under "Settings" |
 
-While the matching correction is not generated (see "Expression Corrections" below), a Menu Item left for Emulation, Limits or Eye Sync is removed from the menu at build time (KxNFTM-I-05). The inspector also shows a notice under "Toggles".
+While the matching correction is not generated (see "Expression Corrections" below), a Menu Item left for Emulation, Limits, Eye Sync or Viseme Limit is removed from the menu at build time (KxNFTM-I-05). The inspector also shows a notice under "Toggles".
 
 "Restore Eye and Mouth Tracking During FT" below the toggles (on for a newly added component) keeps the tracked gaze and mouth moving even when Tracking Controls in the avatar's FX or FaceEmo expressions set the eyes or mouth to Animation. While face tracking is in use (the eyes with Face Tracking and Eye Tracking on, the mouth with Face Tracking and Lip Tracking on), they are set back to Tracking every 0.5 seconds. Parts that face tracking does not use are left to the avatar.
 
@@ -103,9 +105,13 @@ The corrections in the FX of Jerry's 7.0.5 are generated as Parameter Behaviors 
 | Emulation | On | Adds movements such as raising cheeks and dimples when smiling, moving brows with the mouth, and narrowing pupils when the eyes widen. Written as a lower bound that never goes below the tracked value |
 | Limits | On | Puts upper bounds on combinations that break when moved together, such as not raising the upper lip too far while the lips pucker |
 | Eye Sync | On (the menu default is off) | Writes the average of both eyelids to both eyes |
+| Viseme Limit | On (the menu default is off) | Weakens the visemes the more the mouth is open. When you speak with your mouth open, the visemes add to the tracked mouth and open it too far, so the upper bound of the viseme shapes is lowered by how far the mouth is open (JawOpen). The targets are the same shapes as the Visemes toggle, so shapes that a tracking key also uses are left out. Off on components saved before this setting was added |
+| Strength | 1 | How much Viseme Limit weakens the visemes when the mouth is fully open (0 to 1). 1 stops them at a fully open mouth, 0.5 halves them, 0 generates nothing. Shown only while Viseme Limit is on |
 | Rules | All checked | A foldout listing each correction rule. Unchecked rules are not generated. Rules whose target shape is not in any Set show "No target shape" and are not generated at build time either |
 
 When the avatar-wide Custom expression instructions would exceed the limit of 2048, the rules with the lowest priority are dropped with a warning (KxNFTM-W-12).
+
+Viseme Limit overlaps with "Viseme Dampen" on the Descriptor. Using both weakens the mouth twice, so use one of them. Viseme Limit works with any Lip Sync mode and can be switched from the Expressions Menu. When you turn it on later on a component that keeps its menu in the hierarchy, add the Menu Item with "Restore deleted toggle Menu Items" under "Toggles". Without the Menu Item it stays off.
 
 ### Custom corrections
 

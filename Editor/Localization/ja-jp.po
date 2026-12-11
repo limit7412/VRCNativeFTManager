@@ -380,6 +380,21 @@ msgstr "Eye Sync"
 msgid "inspector.enable_eye_sync.tooltip"
 msgstr "左右のまぶたを平均して揃えるトグルを作ります。オフならゲートSetもトグルも作りません"
 
+msgid "inspector.enable_viseme_limit"
+msgstr "Viseme Limit"
+
+msgid "inspector.enable_viseme_limit.tooltip"
+msgstr "口が開いているほどビゼーム（発話による口パク）を弱めるトグルを作ります。口を開けたまま話したときに、口が開きすぎるのを抑えます。メニューの既定値はオフです。オフならゲートSetもトグルも作りません"
+
+msgid "inspector.viseme_limit_strength"
+msgstr "強さ"
+
+msgid "inspector.viseme_limit_strength.tooltip"
+msgstr "口を全開にしたときにビゼームを弱める割合（0〜1）。1なら全開で口パクが出なくなり、0.5なら半分になります。0なら作りません"
+
+msgid "inspector.viseme_limit.no_menu_item"
+msgstr "「Viseme Limit」のMenu Itemがメニューに無いので、オフのまま効きません。「トグル」の「消したトグルのMenu Itemを戻す」で足せます。"
+
 msgid "inspector.corrections.rules"
 msgstr "規則の一覧（チェックを外すと生成しません）"
 

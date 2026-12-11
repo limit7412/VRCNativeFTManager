@@ -27,9 +27,9 @@ Manual installation from the zip, the booth version (unitypackage), and how upda
 
 1. Right-click the avatar in the Hierarchy and choose `Kx NativeFT Manager` under "Kx VRC NativeFT Manager". An object with the component is created directly under the avatar, with the Expressions Menu "Face Tracking" (an MA Menu Installer and MA Menu Items) as its children
 2. If needed, change the settings in the inspector and the Menu Items in the hierarchy. Each item is described in [Settings](Documentation~/settings.en.md)
-3. Upload. Use "Face Tracking" in the Expressions Menu to switch Face Tracking, Eye Tracking, Lip Tracking, Pupil and Visemes. The corrections (Emulation, Limits, Eye Sync) are in "Settings" below it
+3. Upload. Use "Face Tracking" in the Expressions Menu to switch Face Tracking, Eye Tracking, Lip Tracking, Pupil and Visemes. The corrections (Emulation, Limits, Eye Sync, Viseme Limit) are in "Settings" below it
 
-A newly added component shows all the toggles in the menu and generates all the corrections (Emulation, Limits and Eye Sync).
+A newly added component shows all the toggles in the menu and generates all the corrections (Emulation, Limits, Eye Sync and Viseme Limit).
 The Blendshapes Sets on the Descriptor are written during the build by Kx VRC ARKit BlendShape Generator when the avatar has one. Otherwise the Sets on the Descriptor are used as they are, and when it has none, a Set is built during the build from the ARKit- or UE-named shapes of the face mesh. Avatars that already have ARKit shapes do not need Auto Fill.
 The component can also be added to an existing object (including the avatar root) with "Add Component"; its menu is then generated at build time and cannot be edited in the hierarchy (see [Expressions Menu](Documentation~/settings.en.md#expressions-menu)).
 

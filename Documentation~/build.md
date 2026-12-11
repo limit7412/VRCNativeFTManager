@@ -6,7 +6,7 @@ English: [build.en.md](build.en.md)
 それぞれを有効にする設定は[設定項目](settings.md)にあります。
 
 - DescriptorのBlendshapes Setを、トラッキングキーの種類でEye / EyeClosed / Pupil / Brow / Lip / Otherに分ける（`KxNFTM/Eye` など）。元のSetは消え、キーとシェイプの対応の総数は変わらない。「分割しないSet」に入れたSetと、既存のParameter BehaviorかState Behaviorが名前で参照しているSet（KxNFTM-W-10）は分けずに残す
-- メニューに出すトグルごとに同期Boolのパラメーターを作り（ビルド時に作る形ならメニューも作り、ヒエラルキーのMenu Itemの形ならMenu Itemから既定値と保存を読み）、FXのレイヤーでSetの重みを0と1に切り替える。パラメーターは `KxNFTM/FaceTracking`、`KxNFTM/EyeTracking`、`KxNFTM/LipTracking`、`KxNFTM/Pupil`、`KxNFTM/Visemes`、`KxNFTM/Emulation`、`KxNFTM/Limits`、`KxNFTM/EyeSync` で、既定の設定なら計8bit
+- メニューに出すトグルごとに同期Boolのパラメーターを作り（ビルド時に作る形ならメニューも作り、ヒエラルキーのMenu Itemの形ならMenu Itemから既定値と保存を読み）、FXのレイヤーでSetの重みを0と1に切り替える。パラメーターは `KxNFTM/FaceTracking`、`KxNFTM/EyeTracking`、`KxNFTM/LipTracking`、`KxNFTM/Pupil`、`KxNFTM/Visemes`、`KxNFTM/Emulation`、`KxNFTM/Limits`、`KxNFTM/EyeSync`、`KxNFTM/VisemeLimit` で、既定の設定なら計9bit
 - 切り替えるSetが無いトグル（ARKitのシェイプしか持たないアバターのPupilなど）は、EXメニューの項目と同期パラメーターを外す（KxNFTM-I-05）。生成しない表情補正のトグルのMenu Itemがヒエラルキーに残っているときも同じく外す
 - 感度を有効にした系統は、Setの倍率を上限の倍率まで上げ、Radialの段階ごとのステートでSetの重みを書く（下の「感度の仕組み」）
 - Visemesを切ると、FT ∧ Lip の間だけゲートSet `KxNFTM/Gate/Visemes` の重みを1にし、口パクのシェイプに置いた上限0のLimitBlendshapeMaxを効かせる。Tracking Controlは使わない（Mouth & JawをAnimationにするとFTの口まで止まるため）
@@ -15,6 +15,7 @@ English: [build.en.md](build.en.md)
   - エミュレーション: 笑うと頬と口角のくぼみを上げる、口から眉を動かす、見開くと瞳孔を縮めるなど。追跡した値を下回らない下限（Limit Min）として書く
   - 制限: 唇をすぼめると口の上下を抑えるなど、同時に動かすと崩れる組み合わせの上限（Limit Max）を書く
   - Eye Sync: 左右のまばたきを平均して両目へ書く
+  - Viseme Limit: ビゼームのシェイプ（Visemesのトグルと同じ対象）に、上限 `1 - JawOpen × 強さ` のLimitBlendshapeMaxを置く。FT ∧ Lip ∧ Viseme Limit の間だけ、ゲートSet `KxNFTM/Gate/VisemeLimit` の重みを1にする
   - 補正の切り替えには、対応を持たない空のSet（`KxNFTM/Gate/...`）の重みを使う。規則が読み書きするキーの側のトグル（目・瞳孔・口）を切ったときも、その規則は止まる
   - 対象のシェイプがSetに無い規則は作らない（KxNFTM-I-01）。Custom式の命令数がアバター全体の上限2048を超えるときは、優先度の低い規則から落とす（KxNFTM-W-12）
   - カスタム補正: インスペクタの一覧に書いたシェイプ名とCustom式から、同じくParameter Behaviorを作る。組み込みの規則より前に並べるので、命令数が上限を超えるときも先には落ちない。シェイプ名や式に誤りのある項目（KxNFTM-W-23）と、対象のシェイプがFace Tracking Meshに無い項目（KxNFTM-W-22）は作らない

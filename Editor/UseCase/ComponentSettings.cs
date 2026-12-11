@@ -21,7 +21,11 @@ namespace NativeFTManager.UseCase
             bool eyeSync = component.enableEyeSync
                            && (component.excludedRules == null
                                || !component.excludedRules.Contains(CorrectionRuleTable.EyeSyncRuleId));
-            return new CorrectionFeatures(component.enableEmulation, component.enableLimits, eyeSync);
+            return new CorrectionFeatures(
+                component.enableEmulation,
+                component.enableLimits,
+                eyeSync,
+                component.enableVisemeLimit ? component.visemeLimitStrength : 0f);
         }
 
         /// <summary>

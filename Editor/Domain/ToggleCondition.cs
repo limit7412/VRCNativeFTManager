@@ -55,6 +55,8 @@ namespace NativeFTManager.Domain
                     return NativeFTManagerParameterNames.Limits;
                 case NativeFTToggle.EyeSync:
                     return NativeFTManagerParameterNames.EyeSync;
+                case NativeFTToggle.VisemeLimit:
+                    return NativeFTManagerParameterNames.VisemeLimit;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(toggle), toggle, null);
             }
@@ -62,15 +64,16 @@ namespace NativeFTManager.Domain
     }
 
     /// <summary>
-    /// 表情補正のうち生成するもの（コンポーネントのenableEmulation / enableLimits / enableEyeSync）
+    /// 表情補正のうち生成するもの（コンポーネントのenableEmulation / enableLimits / enableEyeSync / enableVisemeLimit）
     /// </summary>
     internal readonly struct CorrectionFeatures
     {
-        public CorrectionFeatures(bool emulation, bool limits, bool eyeSync)
+        public CorrectionFeatures(bool emulation, bool limits, bool eyeSync, float visemeLimitStrength = 0f)
         {
             Emulation = emulation;
             Limits = limits;
             EyeSync = eyeSync;
+            VisemeLimitStrength = Math.Max(0f, Math.Min(1f, visemeLimitStrength));
         }
 
         public bool Emulation { get; }
@@ -79,9 +82,16 @@ namespace NativeFTManager.Domain
 
         public bool EyeSync { get; }
 
+        /// <summary>
+        /// Viseme Limitの強さ（0〜1）。口を全開にしたときにビゼームを弱める割合で、0なら生成しない
+        /// </summary>
+        public float VisemeLimitStrength { get; }
+
+        public bool VisemeLimit => VisemeLimitStrength > 0f;
+
         public static CorrectionFeatures None => new CorrectionFeatures(false, false, false);
 
-        public static CorrectionFeatures All => new CorrectionFeatures(true, true, true);
+        public static CorrectionFeatures All => new CorrectionFeatures(true, true, true, 1f);
 
         /// <summary>機能に対応するトグル。機能を生成しないときは、そのトグルをメニューに出さず無効に固定する</summary>
         public bool IsEnabled(NativeFTToggle toggle)
@@ -94,6 +104,8 @@ namespace NativeFTManager.Domain
                     return Limits;
                 case NativeFTToggle.EyeSync:
                     return EyeSync;
+                case NativeFTToggle.VisemeLimit:
+                    return VisemeLimit;
                 default:
                     return true;
             }

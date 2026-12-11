@@ -418,6 +418,12 @@ namespace NativeFTManager.Infra
         {
             foreach (var own in FindOwnItems(component))
             {
+                // 古い版に無かった項目は日本語名を持たない。labelが未設定（null）でも一致とみなさないよう、先に除く
+                if (own.LegacyJapaneseName == null)
+                {
+                    continue;
+                }
+
                 if (own.Item.label == own.LegacyJapaneseName)
                 {
                     Undo.RecordObject(own.Item, undoName);
@@ -520,6 +526,9 @@ namespace NativeFTManager.Infra
                     return "制限";
                 case NativeFTToggle.EyeSync:
                     return "両目の連動";
+                case NativeFTToggle.VisemeLimit:
+                    // 日本語名を書いていた版には無かったトグル
+                    return null;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(toggle), toggle, null);
             }
