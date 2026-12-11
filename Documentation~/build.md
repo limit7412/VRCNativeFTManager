@@ -20,6 +20,7 @@ English: [build.en.md](build.en.md)
   - カスタム補正: インスペクタの一覧に書いたシェイプ名とCustom式から、同じくParameter Behaviorを作る。組み込みの規則より前に並べるので、命令数が上限を超えるときも先には落ちない。シェイプ名や式に誤りのある項目（KxNFTM-W-23）と、対象のシェイプがFace Tracking Meshに無い項目（KxNFTM-W-22）は作らない
 - FaceEmoの抑制を有効にしたときは、FaceEmoと追加で書き込むパラメーターを制御するFXレイヤーを作り、「取り除くFXレイヤー」に挙げたレイヤーをFXから取り除く
 - DescriptorのFace Trackingを有効にする。Use All Tracking KeysとViseme Dampenは、インスペクタの「Descriptorの設定」に従って書く
+- 「Lip SyncをFace Tracking経由にする」が有効で、Lip SyncのモードがViseme Blend Shapeなら、Viseme Blend Shape Face Trackingにする。Lip Syncのビゼームを写したSet（`KxNFTM/Visemes`）を足し、Lip SyncのメッシュをFace Tracking Meshesへ加える。Setに既にビゼームの対応があればSetは足さない。SDKにこのモードが無い、写せるビゼームが無い、Face Tracking Meshesが上限に達している、のどれかなら切り替えない（KxNFTM-W-24）
 - Setに目（EyeLook・EyeClosed）のキーがあるのに、DescriptorのEye LookがそれをFTで使わない設定なら、Eye LookをFT向けにする（KxNFTM-I-07）。Eye Gaze ModeがBone Rotationで目のボーンが割り当てられていなければFace Trackingに、Eyelids TypeがNoneかBlendshapesならFace Trackingにし、Eye Lookが無効なら有効にする。目のボーンがあるときのEye Gaze Modeと、Eyelids TypeのBonesは変えない。インスペクタにも警告（KxNFTM-W-21）が出て、ボタンでシーンのDescriptorを同じ値にできる
 - 「目の可動域を上書きする」が有効なら、Eye Lookの上下左右の回転を指定した角度の回転に置き換える。上の補正を終えてもEye Lookが無効なら書き込まない（KxNFTM-I-08）
 

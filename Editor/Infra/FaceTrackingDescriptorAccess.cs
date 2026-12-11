@@ -34,6 +34,78 @@ namespace NativeFTManager.Infra
             return descriptor.VisemeBlendShapes.Where(name => !string.IsNullOrEmpty(name)).ToArray();
         }
 
+        /// <summary>
+        /// Lip SyncをFace Tracking経由にする上書き（仕様書5.7）の判定に使う、Descriptorの状態
+        /// </summary>
+        public sealed class LipSyncState
+        {
+            /// <summary>Lip Syncのモードの名前（VRC_AvatarDescriptor.LipSyncStyle）</summary>
+            public string ModeName;
+
+            /// <summary>SDKの列挙体にViseme Blend Shape Face Trackingがあるか。3.10.6の列挙体には無いことがある</summary>
+            public bool TargetModeAvailable;
+
+            /// <summary>Lip Syncのビゼームのうち写せるもの（ビゼームの番号順、写せないものは空）</summary>
+            public string[] Visemes;
+
+            /// <summary>Lip SyncのメッシュがFace Tracking Meshesに入っているか</summary>
+            public bool MeshRegistered;
+
+            /// <summary>Lip Syncのメッシュがあり、切り替えるときにFace Tracking Meshesへ加える必要があるか</summary>
+            public bool MeshNeedsRegistration;
+
+            /// <summary>Face Tracking Meshesの件数</summary>
+            public int FaceTrackingMeshCount;
+
+            public int CopyableVisemeCount => Visemes.Count(name => !string.IsNullOrEmpty(name));
+        }
+
+        public static LipSyncState ReadLipSyncState(VRCAvatarDescriptor descriptor)
+        {
+            var renderer = descriptor.VisemeSkinnedMesh;
+            var mesh = renderer != null ? renderer.sharedMesh : null;
+            var meshes = descriptor.faceTrackingMeshes ?? new List<SkinnedMeshRenderer>();
+            return new LipSyncState
+            {
+                ModeName = descriptor.lipSync.ToString(),
+                TargetModeAvailable = Enum.IsDefined(descriptor.lipSync.GetType(), LipSyncFaceTracking.TargetModeName),
+                Visemes = LipSyncFaceTracking.SelectVisemes(
+                    descriptor.VisemeBlendShapes,
+                    name => mesh != null && mesh.GetBlendShapeIndex(name) >= 0),
+                MeshRegistered = renderer != null && meshes.Contains(renderer),
+                MeshNeedsRegistration = renderer != null && !meshes.Contains(renderer),
+                FaceTrackingMeshCount = meshes.Count(item => item != null),
+            };
+        }
+
+        /// <summary>
+        /// Lip SyncのモードをViseme Blend Shape Face Trackingにし、Lip SyncのメッシュをFace Tracking Meshesへ加える。
+        /// Setのビゼームの対応は、Face Tracking Meshesにあるメッシュのシェイプしか動かさないためである。
+        /// モードは名前から引く。列挙体に無いSDKでもコンパイルできるようにするため
+        /// </summary>
+        public static void SwitchLipSyncToFaceTracking(VRCAvatarDescriptor descriptor)
+        {
+            var renderer = descriptor.VisemeSkinnedMesh;
+            if (renderer != null)
+            {
+                if (descriptor.faceTrackingMeshes == null)
+                {
+                    descriptor.faceTrackingMeshes = new List<SkinnedMeshRenderer>();
+                }
+
+                // 空きは呼び出し側がLipSyncFaceTracking.Decideで確かめている。念のため、ここでも上限は超えない
+                if (!descriptor.faceTrackingMeshes.Contains(renderer)
+                    && descriptor.faceTrackingMeshes.Count(item => item != null) < LipSyncFaceTracking.FaceTrackingMeshLimit)
+                {
+                    descriptor.faceTrackingMeshes.Add(renderer);
+                }
+            }
+
+            descriptor.lipSync = (VRC.SDKBase.VRC_AvatarDescriptor.LipSyncStyle)Enum.Parse(
+                descriptor.lipSync.GetType(),
+                LipSyncFaceTracking.TargetModeName);
+        }
+
         public static List<FaceTrackingSetData> ReadSets(VRCAvatarDescriptor descriptor)
         {
             var result = new List<FaceTrackingSetData>();

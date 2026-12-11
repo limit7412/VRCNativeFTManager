@@ -158,8 +158,13 @@ Radialの中央（既定値）が等倍で、8段階で切り替わります。�
 | 項目 | 既定 | 意味 |
 | --- | --- | --- |
 | Use All Tracking Keysを有効にする | 有効 | DescriptorのUse All Tracking Keysを有効にする。無効のままだと、目の基本キー10個以外のトラッキングが使われない（KxNFTM-W-05）。オフにするとDescriptorの値を変えない |
+| Lip SyncをFace Tracking経由にする | 有効 | Lip SyncのモードがViseme Blend Shapeなら、Viseme Blend Shape Face Trackingへ切り替える。Viseme Dampenはこのモードでしか働かない。口パクを止めないために、Lip SyncのビゼームをBlendshapes Set（`KxNFTM/Visemes`）へ写し、Lip SyncのメッシュをFace Tracking Meshesへ加える。Setに既にビゼームの対応があればSetは足さない。切り替えられないときは警告を出す（KxNFTM-W-24）。オフにするとLip Syncを変えない |
 | Viseme Dampen | DoNotChange | DescriptorのViseme Dampenのモード。DoNotChange ならDescriptorの値のまま。None・DampenTracking・DampenVisemes はDescriptorの同名のモードをそのまま書く |
 | 量 | 0.5 | Viseme Dampenと一緒に書く量（0〜1）。DampenTracking か DampenVisemes のときだけ出る |
+
+口を開けたまま声を出すと口が開きすぎるときは、「Lip SyncをFace Tracking経由にする」を有効にしたまま、Viseme DampenをDampenVisemesにします。
+`jawOpen` とビゼームの「あ」が同じ形から作られているアバターでは、従来のLip Syncだと口のトラッキングに音声の口パクがそのまま足されるためです。
+DampenVisemesは口のトラッキングが強いほど口パクを弱め、DampenTrackingは逆に口パクが強いほど口のトラッキングを弱めます。
 
 DescriptorのEye Lookが目のフェイストラッキングを使わない設定（Eye Gaze ModeがBone Rotationで目のボーンが無い、Eyelids TypeがBlendshapesなど）なら、Setに目のキーがあるときに限り、ビルド中にFace Tracking向けに直します（KxNFTM-I-07）。インスペクタの警告（KxNFTM-W-21）のボタンで、シーンのDescriptorも同じ値にできます。書き換える値は[ビルド時に行うこと](build.md)にあります。
 

@@ -245,6 +245,12 @@ msgstr "Enable Use All Tracking Keys"
 msgid "inspector.set_use_all_tracking_keys.tooltip"
 msgstr "Without it, only the 10 basic eye keys are tracked"
 
+msgid "inspector.override_lip_sync_to_face_tracking"
+msgstr "Route LipSync Through Face Tracking"
+
+msgid "inspector.override_lip_sync_to_face_tracking.tooltip"
+msgstr "At build time, switch the LipSync mode from Viseme Blend Shape to Viseme Blend Shape Face Tracking and copy the LipSync visemes to a Blendshapes Set. Viseme Dampen works only in that mode. In the old mode the audio-driven visemes are added on top of the tracked mouth as they are, which can open the mouth too far"
+
 msgid "inspector.viseme_dampen"
 msgstr "Viseme Dampen"
 
@@ -906,6 +912,21 @@ msgstr "[KxNFTM-W-23] A custom correction is invalid"
 
 msgid "diag.W-23:description"
 msgstr "The following custom corrections were not generated because the blend shape name is empty or the expression is invalid: {0}."
+
+msgid "diag.W-24"
+msgstr "[KxNFTM-W-24] LipSync could not be routed through face tracking"
+
+msgid "diag.W-24:description"
+msgstr "{0}. The LipSync mode was left unchanged. Visemes keep working as before, but Viseme Dampen has no effect."
+
+msgid "diag.W-24.reason.ModeUnavailable"
+msgstr "The installed VRChat SDK does not have the LipSync mode Viseme Blend Shape Face Tracking"
+
+msgid "diag.W-24.reason.NoVisemes"
+msgstr "LipSync has no viseme blend shape that exists on its mesh"
+
+msgid "diag.W-24.reason.MeshLimitReached"
+msgstr "Face Tracking Meshes already has 16 entries, so the LipSync mesh cannot be added"
 
 msgid "inspector.eye_look.apply"
 msgstr "Set Eye Look on the Descriptor up for face tracking"

@@ -144,6 +144,12 @@ namespace NativeFTManager.Domain
         /// <summary>カスタム補正のシェイプ名が空、または式に誤りがあり、生成しなかった</summary>
         public const string CustomCorrectionInvalid = "W-23";
 
+        /// <summary>
+        /// 「Lip SyncをFace Tracking経由にする」が有効だが、モードを切り替えられなかった。
+        /// 切り替えないとViseme Dampenが働かない
+        /// </summary>
+        public const string LipSyncOverrideSkipped = "W-24";
+
         /// <summary>W-04の判定に使う、割り当てキー数の下限</summary>
         public const int GeneratorSetMinimumKeys = 10;
 
@@ -180,6 +186,7 @@ namespace NativeFTManager.Domain
                 { EyeLookNotFaceTracking, DiagnosticSeverity.Warning },
                 { CustomCorrectionShapeMissing, DiagnosticSeverity.Warning },
                 { CustomCorrectionInvalid, DiagnosticSeverity.Warning },
+                { LipSyncOverrideSkipped, DiagnosticSeverity.Warning },
             };
 
         public static IEnumerable<string> All => Severities.Keys;

@@ -138,11 +138,57 @@ namespace NativeFTManager.UseCase
             var gateSets = corrections.Gates
                 .Select(gate => FaceTrackingSetData.CreateEmpty(gate.SetName, GetGateWeight(plan, gate, toggles)));
 
-            FaceTrackingDescriptorAccess.WriteSets(descriptor, result.Sets.Concat(gateSets));
+            var visemeSets = OverrideLipSync(descriptor, result.Sets, primary);
+
+            FaceTrackingDescriptorAccess.WriteSets(descriptor, result.Sets.Concat(gateSets).Concat(visemeSets));
             FaceTrackingDescriptorAccess.AppendBehaviors(descriptor, corrections.Behaviors);
             AttachBehaviors(context, fx, plan, result, corrections, primary);
             FaceTrackingDescriptorAccess.ApplySettings(descriptor, primary);
             RemoveUnusedToggles(context, descriptor, toggles, primary);
+        }
+
+        /// <summary>
+        /// 「Lip SyncをFace Tracking経由にする」が有効なら、ビルド用の複製でLip Syncのモードを
+        /// Viseme Blend Shape Face Trackingにする（仕様書5.7）。シーンのDescriptorは変えない。
+        /// 口パクを止めないために足すSetを返す。足すものが無ければ空
+        /// </summary>
+        private static IEnumerable<FaceTrackingSetData> OverrideLipSync(
+            VRCAvatarDescriptor descriptor,
+            IReadOnlyList<FaceTrackingSetData> sets,
+            NativeFTManagerComponent primary)
+        {
+            if (!primary.overrideLipSyncToFaceTracking)
+            {
+                return Enumerable.Empty<FaceTrackingSetData>();
+            }
+
+            var state = FaceTrackingDescriptorAccess.ReadLipSyncState(descriptor);
+            var outcome = LipSyncFaceTracking.Decide(
+                state.ModeName,
+                state.TargetModeAvailable,
+                sets,
+                state.CopyableVisemeCount,
+                state.MeshNeedsRegistration,
+                state.FaceTrackingMeshCount);
+
+            switch (outcome)
+            {
+                case LipSyncOverrideOutcome.NotNeeded:
+                    return Enumerable.Empty<FaceTrackingSetData>();
+                case LipSyncOverrideOutcome.SwitchOnly:
+                    FaceTrackingDescriptorAccess.SwitchLipSyncToFaceTracking(descriptor);
+                    return Enumerable.Empty<FaceTrackingSetData>();
+                case LipSyncOverrideOutcome.SwitchWithSet:
+                    FaceTrackingDescriptorAccess.SwitchLipSyncToFaceTracking(descriptor);
+                    return new[] { LipSyncFaceTracking.CreateSet(state.Visemes) };
+                default:
+                    DiagnosticReporter.Report(
+                        new Diagnostic(
+                            DiagnosticCodes.LipSyncOverrideSkipped,
+                            Localization.S("diag.W-24.reason." + outcome)),
+                        primary);
+                    return Enumerable.Empty<FaceTrackingSetData>();
+            }
         }
 
         /// <summary>

@@ -158,8 +158,13 @@ These values are written to the Descriptor of the build copy. The avatar in the 
 | Item | Default | Meaning |
 | --- | --- | --- |
 | Enable Use All Tracking Keys | On | Enables Use All Tracking Keys on the Descriptor. Without it, only the 10 basic eye keys are tracked (KxNFTM-W-05). When off, the Descriptor's value is left unchanged |
+| Route LipSync Through Face Tracking | On | When the LipSync mode is Viseme Blend Shape, switches it to Viseme Blend Shape Face Tracking. Viseme Dampen works only in that mode. To keep the visemes working, the LipSync visemes are copied to a Blendshapes Set (`KxNFTM/Visemes`) and the LipSync mesh is added to Face Tracking Meshes. No Set is added when a Set already has viseme mappings. A warning is shown when the mode cannot be switched (KxNFTM-W-24). When off, LipSync is left unchanged |
 | Viseme Dampen | DoNotChange | The Viseme Dampen mode of the Descriptor. DoNotChange keeps the Descriptor's value. None, DampenTracking and DampenVisemes write the Descriptor's mode of the same name |
 | Amount | 0.5 | The amount written together with Viseme Dampen (0 to 1). Shown only for DampenTracking and DampenVisemes |
+
+When the mouth opens too far while you speak with it open, keep "Route LipSync Through Face Tracking" on and set Viseme Dampen to DampenVisemes.
+On avatars whose `jawOpen` and "aa" viseme are made from the same shape, the old LipSync mode adds the audio-driven visemes on top of the tracked mouth as they are.
+DampenVisemes weakens the visemes as the tracked mouth gets stronger, and DampenTracking weakens the tracked mouth as the visemes get stronger.
 
 When Eye Look on the Descriptor is set up not to use eye face tracking (Eye Gaze Mode is Bone Rotation without eye bones, Eyelids Type is Blendshapes, and so on), it is set up for face tracking during the build as long as the Sets have eye keys (KxNFTM-I-07). The button under the inspector warning (KxNFTM-W-21) writes the same values to the Descriptor in the scene. The values written are listed in [What happens at build time](build.en.md).
 
