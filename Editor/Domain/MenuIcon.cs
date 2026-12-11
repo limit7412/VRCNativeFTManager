@@ -46,6 +46,9 @@ namespace NativeFTManager.Domain
                     return MenuIcon.Limits;
                 case NativeFTToggle.EyeSync:
                     return MenuIcon.EyeSync;
+                case NativeFTToggle.VisemeLimit:
+                    // 専用の画像は無いので、同じビゼームを扱うVisemesのアイコンを使う
+                    return MenuIcon.Visemes;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(toggle), toggle, null);
             }

@@ -251,6 +251,124 @@ namespace NativeFTManager.Tests
             Assert.That(plan.Behaviors.Any(b => b.RuleId == VisemeSuppression.RuleId), Is.False);
         }
 
+        private static CorrectionFeatures VisemeLimitOnly(float strength)
+        {
+            return new CorrectionFeatures(false, false, false, strength);
+        }
+
+        [TestCase(1f, "1 - JawOpen")]
+        [TestCase(0.5f, "1 - JawOpen * 0.5")]
+        [TestCase(0.25f, "1 - JawOpen * 0.25")]
+        [TestCase(2f, "1 - JawOpen")]
+        public void VisemeLimit_Expression_LowersTheLimitAsTheJawOpens(float strength, string expected)
+        {
+            var expression = VisemeLimit.GetExpression(strength);
+
+            Assert.That(expression, Is.EqualTo(expected));
+            Assert.That(CustomExpression.Analyze(expression).IsValid, Is.True);
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_LimitsTheVisemeShapesBehindItsGate()
+        {
+            // 口の開きに応じた上限を、Visemesのトグルと同じシェイプへ置く
+            var set = SetWith(("JawOpen", "JawOpen"));
+            set.VisemeBlendShapeNames[0] = "vrc.v_sil";
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            var plan = CorrectionPlanner.Plan(
+                new[] { set }, UeToggles(VisemeLimitOnly(0.5f)), null, 0, new[] { "vrc.v_aa", "vrc.v_oh" });
+
+            var limits = plan.Behaviors.Where(b => b.RuleId == VisemeLimit.RuleId).ToArray();
+            Assert.That(limits.Select(b => b.TargetBlendShape), Is.EqualTo(new[] { "vrc.v_sil", "vrc.v_aa", "vrc.v_oh" }));
+            Assert.That(limits.Select(b => b.Mode), Is.All.EqualTo(CorrectionMode.LimitMax));
+            Assert.That(limits.Select(b => b.Expression), Is.All.EqualTo("1 - JawOpen * 0.5"));
+            Assert.That(limits.Select(b => b.GateSetName), Is.All.EqualTo("KxNFTM/Gate/VisemeLimit"));
+            Assert.That(plan.Gates.Select(g => g.Key), Does.Contain(VisemeLimit.GateKey));
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_SkipsShapesTheTrackingAlsoDrives()
+        {
+            // FTのキーにも割り当てたシェイプへ上限を掛けると、FTの口まで抑える
+            var set = SetWith(("JawOpen", "MouthOpen"));
+            set.VisemeBlendShapeNames[10] = "MouthOpen";
+            var plan = CorrectionPlanner.Plan(
+                new[] { set }, UeToggles(VisemeLimitOnly(1f)), null, 0, new[] { "vrc.v_oh" });
+
+            Assert.That(
+                plan.Behaviors.Where(b => b.RuleId == VisemeLimit.RuleId).Select(b => b.TargetBlendShape),
+                Is.EqualTo(new[] { "vrc.v_oh" }));
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_NotGeneratedWhileTheFeatureIsOff()
+        {
+            var set = SetWith(("JawOpen", "JawOpen"));
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            var toggles = UeToggles(CorrectionFeatures.None);
+            var plan = CorrectionPlanner.Plan(new[] { set }, toggles, null, 0);
+
+            Assert.That(plan.Behaviors.Any(b => b.RuleId == VisemeLimit.RuleId), Is.False);
+            Assert.That(plan.Gates.Select(g => g.Key), Does.Not.Contain(VisemeLimit.GateKey));
+            Assert.That(
+                CorrectionPlanner.GetPossibleGates(toggles, new string[0]).Select(g => g.Key),
+                Does.Not.Contain(VisemeLimit.GateKey));
+            Assert.That(toggles[NativeFTToggle.VisemeLimit].IsDynamic, Is.False, "補正を作らないならトグルも作らない");
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_HiddenAndOff_NeverLimits()
+        {
+            // Menu Itemが無いトグルは既定値のオフに固定されるので、何も作らない
+            var set = SetWith(("JawOpen", "JawOpen"));
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            var settings = ToggleSettings.CreateDefaults();
+            settings.First(s => s.toggle == NativeFTToggle.VisemeLimit).showInMenu = false;
+            var toggles = ToggleSet.Resolve(toggle => settings.FirstOrDefault(s => s.toggle == toggle), VisemeLimitOnly(1f));
+            var plan = CorrectionPlanner.Plan(new[] { set }, toggles, null, 0);
+
+            Assert.That(plan.Behaviors.Any(b => b.RuleId == VisemeLimit.RuleId), Is.False);
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_WorksTogetherWithTheVisemesToggle()
+        {
+            // 同じシェイプへ、Visemesの上限0とViseme Limitの上限を別のゲートで置く
+            var set = SetWith(("JawOpen", "JawOpen"));
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            var plan = CorrectionPlanner.Plan(new[] { set }, UeToggles(VisemeLimitOnly(1f)), null, 0);
+
+            Assert.That(
+                plan.Behaviors.Where(b => b.TargetBlendShape == "vrc.v_aa").Select(b => (b.RuleId, b.Expression, b.GateSetName)),
+                Is.EqualTo(new[]
+                {
+                    (VisemeSuppression.RuleId, "0", "KxNFTM/Gate/Visemes"),
+                    (VisemeLimit.RuleId, "1 - JawOpen", "KxNFTM/Gate/VisemeLimit"),
+                }));
+        }
+
+        [Test]
+        public void Plan_VisemeLimit_DroppedWhenTheInstructionBudgetIsUsedUp()
+        {
+            var set = SetWith(("JawOpen", "JawOpen"));
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            var plan = CorrectionPlanner.Plan(
+                new[] { set }, UeToggles(VisemeLimitOnly(1f)), null, CustomExpression.AvatarInstructionLimit);
+
+            Assert.That(plan.Behaviors.Any(b => b.RuleId == VisemeLimit.RuleId), Is.False);
+            Assert.That(plan.DroppedRules, Does.Contain(VisemeLimit.RuleId));
+        }
+
+        [Test]
+        public void ToggleDefaults_VisemeLimit_IsInTheMenuAndOff()
+        {
+            var created = ToggleSettings.CreateDefaults().First(s => s.toggle == NativeFTToggle.VisemeLimit);
+            var missing = ToggleSettings.CreateMissing(NativeFTToggle.VisemeLimit);
+
+            Assert.That((created.showInMenu, created.defaultValue), Is.EqualTo((true, false)));
+            Assert.That((missing.showInMenu, missing.defaultValue), Is.EqualTo((true, false)));
+        }
+
         [Test]
         public void GetPossibleGates_CoversEveryGateThePlanUses()
         {
@@ -280,8 +398,8 @@ namespace NativeFTManager.Tests
             Assert.That(estimate.BehaviorCount, Is.EqualTo(corrections.Behaviors.Count));
             Assert.That(estimate.GateSetCount, Is.EqualTo(corrections.Gates.Count));
             Assert.That(estimate.ExistingInstructions, Is.EqualTo(3));
-            Assert.That(estimate.SyncedBits, Is.EqualTo(8));
-            Assert.That(estimate.TotalSyncedBits, Is.EqualTo(18));
+            Assert.That(estimate.SyncedBits, Is.EqualTo(9));
+            Assert.That(estimate.TotalSyncedBits, Is.EqualTo(19));
             int mappings = FaceTrackingGroupTable.KeyCount;
             int customOperations = corrections.Behaviors.Sum(b => CustomExpression.Analyze(b.Expression).Operations);
             Assert.That(estimate.Operations, Is.EqualTo(mappings + customOperations + 2 + 2));

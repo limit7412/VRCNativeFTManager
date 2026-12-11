@@ -62,7 +62,8 @@ namespace NativeFTManager.Domain
         {
             return toggle == NativeFTToggle.Emulation
                    || toggle == NativeFTToggle.Limits
-                   || toggle == NativeFTToggle.EyeSync;
+                   || toggle == NativeFTToggle.EyeSync
+                   || toggle == NativeFTToggle.VisemeLimit;
         }
 
         public static string GetLabel(NativeFTToggle toggle)
@@ -85,6 +86,8 @@ namespace NativeFTManager.Domain
                     return "Limits";
                 case NativeFTToggle.EyeSync:
                     return "Eye Sync";
+                case NativeFTToggle.VisemeLimit:
+                    return "Viseme Limit";
                 default:
                     throw new ArgumentOutOfRangeException(nameof(toggle), toggle, null);
             }

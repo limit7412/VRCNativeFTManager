@@ -29,8 +29,8 @@ booth版でGeneratorがまだ取り込まれていないときは、この節の
 
 | 対象 | 既定 |
 | --- | --- |
-| メニューに出すトグル | 8つすべて（Eye Syncの既定値だけオフ） |
-| 表情補正 | エミュレーション・制限・Eye Syncをすべて作る |
+| メニューに出すトグル | 9つすべて（Eye SyncとViseme Limitの既定値だけオフ） |
+| 表情補正 | エミュレーション・制限・Eye Sync・Viseme Limitをすべて作る |
 
 ARKitのシェイプには瞳孔が無いので、Pupilのトグルは切り替えるSetが無く、ビルド時にメニューから外れます（KxNFTM-I-05）。ヒエラルキーに残しておきたくなければ、PupilのMenu Itemを消してください。同期bitを減らしたいときは、要らないトグルのMenu Itemを消し、表情補正を作らない設定にします。
 
@@ -58,7 +58,8 @@ Face Tracking            MA Menu Installer ＋ Menu Item（サブメニュー）
 └ Settings               サブメニュー
   ├ Emulation            トグル  KxNFTM/Emulation
   ├ Limits               トグル  KxNFTM/Limits
-  └ Eye Sync             トグル  KxNFTM/EyeSync
+  ├ Eye Sync             トグル  KxNFTM/EyeSync
+  └ Viseme Limit         トグル  KxNFTM/VisemeLimit
 ```
 
 オブジェクト名は、エディタの言語によらず上の英語の名前になります。Menu Itemの表示名（label）は空のままで、オブジェクト名がそのままEXメニューの表示名になります。名前を変えるときは、オブジェクト名を変えるか、Menu Itemの表示名に書いてください。
@@ -89,8 +90,9 @@ EXメニューに出すトグルは、ヒエラルキーのMenu Itemで決めま
 | Emulation | 表情補正のエミュレーション。EXメニューでは「Settings」の中に出る |
 | Limits | 表情補正の制限。「Settings」の中に出る |
 | Eye Sync | 左右のまぶたを揃える補正。「Settings」の中に出る |
+| Viseme Limit | 口が開いているほどビゼームを弱める補正。既定はオフ。入れると、FTで口を動かしている間（Face TrackingとLip Trackingがオン）、口を開けたまま話したときの口パクが小さくなる。口を閉じて話すときの口パクは変わらない。「Settings」の中に出る |
 
-表情補正のEmulation・Limits・Eye Syncは、次の「表情補正」で対応する補正を作らない設定にしているあいだ、Menu Itemが残っていてもビルド時にメニューから外します（KxNFTM-I-05）。インスペクタの「トグル」にもその旨の案内が出ます。
+表情補正のEmulation・Limits・Eye Sync・Viseme Limitは、次の「表情補正」で対応する補正を作らない設定にしているあいだ、Menu Itemが残っていてもビルド時にメニューから外します（KxNFTM-I-05）。インスペクタの「トグル」にもその旨の案内が出ます。
 
 トグルの下の「FT中は目と口のトラッキングを戻す」（追加したてのコンポーネントでは有効）は、アバターのFXやFaceEmoの表情がTracking Controlで目や口をAnimationにしても、FTの視線と口が止まらないようにします。FT中（目はFace TrackingとEye Tracking、口はFace TrackingとLip Trackingがオンのあいだ）は0.5秒ごとにTrackingへ戻します。FTを使っていない部位はアバター側の切り替えのままです。
 
@@ -103,9 +105,13 @@ Jerry's 7.0.5のFXにある補正を、DescriptorのParameter Behaviors（Custom
 | エミュレーション | 有効 | 笑うと頬とえくぼが上がる、口の動きで眉が動く、見開くと瞳孔が縮む、などを足す。トラッキングの値を下回らない下限として書く |
 | 制限 | 有効 | 唇をすぼめたときに上唇を上げすぎない、など同時に動かすと崩れる組み合わせに上限を掛ける |
 | Eye Sync | 有効（メニューの既定値はオフ） | 左右のまばたきを平均して両目へ書く |
+| Viseme Limit | 有効（メニューの既定値はオフ） | 口が開いているほどビゼームを弱める。口を開けたまま話すと、トラッキングの口にビゼームが重なって口が開きすぎるので、ビゼームのシェイプの上限を口の開き（JawOpen）に応じて下げる。対象はVisemesのトグルと同じシェイプで、FTのキーにも使っているシェイプは外れる。追加前に保存したコンポーネントでは無効 |
+| 強さ | 1 | Viseme Limitが、口を全開にしたときにビゼームを弱める割合（0〜1）。1なら全開で口パクが出なくなり、0.5なら半分になる。0なら作らない。Viseme Limitが有効なときだけ出る |
 | 規則の一覧 | すべてチェック | 補正を規則ごとに表示する折りたたみ。チェックを外した規則は作らない。対象のシェイプがSetに無い規則には「対象のシェイプなし」と出て、ビルドでも作られない |
 
 アバター全体のCustom式の命令数が上限の2048を超えるときは、優先度の低い規則から作らずに警告（KxNFTM-W-12）を出します。
+
+Viseme Limitは、Descriptorの「Viseme Dampen」と目的が重なります。両方を使うと二重に弱まるので、どちらか一方にしてください。Viseme LimitはLip Syncのモードによらず、EXメニューから切り替えられます。メニューをヒエラルキーで持つコンポーネントで後から有効にしたときは、「トグル」の「消したトグルのMenu Itemを戻す」でMenu Itemを足します。Menu Itemが無いあいだは、オフのままです。
 
 ### カスタム補正
 
