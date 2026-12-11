@@ -187,9 +187,6 @@ jobs:
   packaging:
     name: Packaging
     runs-on: ubuntu-latest
-    env:
-      # booth用zipの組み立てで、Generatorのリリースを一覧するのに使う
-      GH_TOKEN: ${{ github.token }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -283,10 +280,10 @@ jobs:
             exit 1
           fi
 
-          # booth用の直下は、このパッケージとGeneratorのunitypackageの2つだけ。
+          # booth用の直下は、このパッケージのunitypackageの1つだけ。Generatorは同梱しない。
           # package.jsonを置くとリスティングの生成がbooth用の配布物まで拾ってしまう
-          if [ "$(unzip -Z1 "$BOOTH" | wc -l)" != "2" ]; then
-            echo "::error::booth用のzipの直下が2ファイルではありません"
+          if [ "$(unzip -Z1 "$BOOTH" | wc -l)" != "1" ]; then
+            echo "::error::booth用のzipの直下が1ファイルではありません"
             unzip -Z1 "$BOOTH"
             exit 1
           fi
@@ -295,17 +292,12 @@ jobs:
             unzip -Z1 "$BOOTH"
             exit 1
           fi
-          if ! unzip -Z1 "$BOOTH" | grep -qE '^VRCARKitBlendShapeGenerator_[0-9].*\.unitypackage$'; then
-            echo "::error::booth用のzipにGeneratorの.unitypackageがありません"
-            unzip -Z1 "$BOOTH"
-            exit 1
-          fi
 
           echo "両方のzipを確認しました"
           ls -la "$OUT"
 
   # Generatorを入れた構成と、入れない構成の両方で回す。
-  # booth版はVPMの依存解決を通らないので、同梱したGeneratorのunitypackageを取り込み忘れることがある。
+  # booth版はGeneratorを同梱しないので、Generatorの無いプロジェクトで使われる。
   # そのときもEditorアセンブリがコンパイルでき、W-20を出して動くことを確かめる（仕様書10.1）。
   # 既存の構成のジョブ名は「EditMode tests」のまま変えない。required status checkの名前を保つため。
   # Personalのアカウント認証を同時に2つ取らないよう、1つずつ順に回す
