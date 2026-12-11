@@ -70,6 +70,7 @@ namespace NativeFTManager.Tests
             Assert.That(state.Visemes[10], Is.EqualTo("vrc.v_aa"));
             Assert.That(state.CopyableVisemeCount, Is.EqualTo(2));
             Assert.That(state.MeshRegistered, Is.False);
+            Assert.That(state.MeshNeedsRegistration, Is.True);
             Assert.That(state.FaceTrackingMeshCount, Is.EqualTo(0));
         }
 
@@ -82,6 +83,7 @@ namespace NativeFTManager.Tests
 
             Assert.That(state.CopyableVisemeCount, Is.EqualTo(0));
             Assert.That(state.MeshRegistered, Is.False);
+            Assert.That(state.MeshNeedsRegistration, Is.False, "加えるメッシュが無い");
         }
 
         [Test]

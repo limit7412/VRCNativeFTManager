@@ -17,10 +17,11 @@ namespace NativeFTManager.Tests
             bool targetAvailable = true,
             IEnumerable<FaceTrackingSetData> sets = null,
             int copyable = 3,
-            bool meshRegistered = true,
+            bool meshNeedsRegistration = false,
             int meshCount = 1)
         {
-            return LipSyncFaceTracking.Decide(mode, targetAvailable, sets ?? NoSets, copyable, meshRegistered, meshCount);
+            return LipSyncFaceTracking.Decide(
+                mode, targetAvailable, sets ?? NoSets, copyable, meshNeedsRegistration, meshCount);
         }
 
         [Test]
@@ -69,14 +70,30 @@ namespace NativeFTManager.Tests
             int limit = LipSyncFaceTracking.FaceTrackingMeshLimit;
 
             Assert.That(
-                Decide(meshRegistered: false, meshCount: limit),
+                Decide(meshNeedsRegistration: true, meshCount: limit),
                 Is.EqualTo(LipSyncOverrideOutcome.MeshLimitReached));
             Assert.That(
-                Decide(meshRegistered: false, meshCount: limit - 1),
+                Decide(meshNeedsRegistration: true, meshCount: limit - 1),
                 Is.EqualTo(LipSyncOverrideOutcome.SwitchWithSet));
             Assert.That(
-                Decide(meshRegistered: true, meshCount: limit),
+                Decide(meshNeedsRegistration: false, meshCount: limit),
                 Is.EqualTo(LipSyncOverrideOutcome.SwitchWithSet));
+        }
+
+        [Test]
+        public void Decide_ReportsMeshLimit_AlsoWhenASetAlreadyHasVisemes()
+        {
+            // 既存の対応を使う場合もLip Syncのメッシュは加えるので、空きが無ければ切り替えない
+            var set = FaceTrackingSetData.CreateEmpty("Mine", 1f);
+            set.VisemeBlendShapeNames[10] = "vrc.v_aa";
+            int limit = LipSyncFaceTracking.FaceTrackingMeshLimit;
+
+            Assert.That(
+                Decide(sets: new[] { set }, meshNeedsRegistration: true, meshCount: limit),
+                Is.EqualTo(LipSyncOverrideOutcome.MeshLimitReached));
+            Assert.That(
+                Decide(sets: new[] { set }, meshNeedsRegistration: false, meshCount: limit),
+                Is.EqualTo(LipSyncOverrideOutcome.SwitchOnly));
         }
 
         [Test]

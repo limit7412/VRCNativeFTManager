@@ -51,6 +51,9 @@ namespace NativeFTManager.Infra
             /// <summary>Lip SyncのメッシュがFace Tracking Meshesに入っているか</summary>
             public bool MeshRegistered;
 
+            /// <summary>Lip Syncのメッシュがあり、切り替えるときにFace Tracking Meshesへ加える必要があるか</summary>
+            public bool MeshNeedsRegistration;
+
             /// <summary>Face Tracking Meshesの件数</summary>
             public int FaceTrackingMeshCount;
 
@@ -70,6 +73,7 @@ namespace NativeFTManager.Infra
                     descriptor.VisemeBlendShapes,
                     name => mesh != null && mesh.GetBlendShapeIndex(name) >= 0),
                 MeshRegistered = renderer != null && meshes.Contains(renderer),
+                MeshNeedsRegistration = renderer != null && !meshes.Contains(renderer),
                 FaceTrackingMeshCount = meshes.Count(item => item != null),
             };
         }
@@ -89,7 +93,9 @@ namespace NativeFTManager.Infra
                     descriptor.faceTrackingMeshes = new List<SkinnedMeshRenderer>();
                 }
 
-                if (!descriptor.faceTrackingMeshes.Contains(renderer))
+                // 空きは呼び出し側がLipSyncFaceTracking.Decideで確かめている。念のため、ここでも上限は超えない
+                if (!descriptor.faceTrackingMeshes.Contains(renderer)
+                    && descriptor.faceTrackingMeshes.Count(item => item != null) < LipSyncFaceTracking.FaceTrackingMeshLimit)
                 {
                     descriptor.faceTrackingMeshes.Add(renderer);
                 }

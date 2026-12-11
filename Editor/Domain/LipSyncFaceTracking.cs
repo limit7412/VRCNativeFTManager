@@ -61,14 +61,14 @@ namespace NativeFTManager.Domain
         /// <param name="targetModeAvailable">SDKにViseme Blend Shape Face Trackingがあるか</param>
         /// <param name="sets">Descriptorへ書くSet</param>
         /// <param name="copyableVisemeCount">Lip Syncのビゼームのうち、メッシュにあって写せる数</param>
-        /// <param name="meshRegistered">Lip SyncのメッシュがFace Tracking Meshesに入っているか</param>
+        /// <param name="meshNeedsRegistration">Lip Syncのメッシュがあり、Face Tracking Meshesにまだ入っていないか</param>
         /// <param name="faceTrackingMeshCount">Face Tracking Meshesの件数（空きの判定に使う）</param>
         public static LipSyncOverrideOutcome Decide(
             string lipSyncModeName,
             bool targetModeAvailable,
             IEnumerable<FaceTrackingSetData> sets,
             int copyableVisemeCount,
-            bool meshRegistered,
+            bool meshNeedsRegistration,
             int faceTrackingMeshCount)
         {
             if (lipSyncModeName != SourceModeName)
@@ -82,22 +82,19 @@ namespace NativeFTManager.Domain
             }
 
             // 利用者かGeneratorがSetにビゼームを書いているなら、その対応を使う。重ねて足すと同じ口パクが二重に掛かる
-            if (HasVisemes(sets))
-            {
-                return LipSyncOverrideOutcome.SwitchOnly;
-            }
-
-            if (copyableVisemeCount <= 0)
+            bool setsHaveVisemes = HasVisemes(sets);
+            if (!setsHaveVisemes && copyableVisemeCount <= 0)
             {
                 return LipSyncOverrideOutcome.NoVisemes;
             }
 
-            if (!meshRegistered && faceTrackingMeshCount >= FaceTrackingMeshLimit)
+            // 切り替えるときはLip Syncのメッシュを必ず加えるので、既存の対応を使う場合も空きを確かめる
+            if (meshNeedsRegistration && faceTrackingMeshCount >= FaceTrackingMeshLimit)
             {
                 return LipSyncOverrideOutcome.MeshLimitReached;
             }
 
-            return LipSyncOverrideOutcome.SwitchWithSet;
+            return setsHaveVisemes ? LipSyncOverrideOutcome.SwitchOnly : LipSyncOverrideOutcome.SwitchWithSet;
         }
 
         /// <summary>Setのどれかにビゼームの対応があるか</summary>

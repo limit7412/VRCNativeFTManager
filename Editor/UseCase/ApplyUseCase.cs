@@ -168,7 +168,7 @@ namespace NativeFTManager.UseCase
                 state.TargetModeAvailable,
                 sets,
                 state.CopyableVisemeCount,
-                state.MeshRegistered,
+                state.MeshNeedsRegistration,
                 state.FaceTrackingMeshCount);
 
             switch (outcome)
