@@ -245,6 +245,12 @@ msgstr "Use All Tracking Keysを有効にする"
 msgid "inspector.set_use_all_tracking_keys.tooltip"
 msgstr "無効だと、目の基本キー10個以外のトラッキングが使われません"
 
+msgid "inspector.override_lip_sync_to_face_tracking"
+msgstr "Lip SyncをFace Tracking経由にする"
+
+msgid "inspector.override_lip_sync_to_face_tracking.tooltip"
+msgstr "ビルド時に、Lip SyncのモードをViseme Blend ShapeからViseme Blend Shape Face Trackingへ切り替え、Lip SyncのビゼームをBlendshapes Setへ写します。Viseme Dampenはこのモードでしか働きません。従来のモードのままだと、口のトラッキングに音声の口パクがそのまま足され、口が開きすぎることがあります"
+
 msgid "inspector.viseme_dampen"
 msgstr "Viseme Dampen"
 
@@ -906,6 +912,21 @@ msgstr "[KxNFTM-W-23] カスタム補正に誤りがあります"
 
 msgid "diag.W-23:description"
 msgstr "シェイプ名が空か、式に誤りがあるため、次のカスタム補正を生成しませんでした: {0}。"
+
+msgid "diag.W-24"
+msgstr "[KxNFTM-W-24] Lip SyncをFace Tracking経由にできませんでした"
+
+msgid "diag.W-24:description"
+msgstr "{0}。Lip Syncのモードは変えていません。口パクは従来どおり動きますが、Viseme Dampenは働きません。"
+
+msgid "diag.W-24.reason.ModeUnavailable"
+msgstr "導入されているVRChat SDKに、Lip SyncのモードViseme Blend Shape Face Trackingがありません"
+
+msgid "diag.W-24.reason.NoVisemes"
+msgstr "Lip Syncに、メッシュにあるビゼームのシェイプが1つも設定されていません"
+
+msgid "diag.W-24.reason.MeshLimitReached"
+msgstr "Face Tracking Meshesが上限の16件に達していて、Lip Syncのメッシュを加えられません"
 
 msgid "inspector.eye_look.apply"
 msgstr "DescriptorのEye Lookをフェイストラッキング向けにする"

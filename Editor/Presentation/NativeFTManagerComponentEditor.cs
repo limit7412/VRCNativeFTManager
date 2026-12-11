@@ -66,6 +66,7 @@ namespace NativeFTManager.Presentation
         private SerializedProperty _excludedSetNames;
         private SerializedProperty _setUseAllTrackingKeys;
         private SerializedProperty _enableTrackingReapply;
+        private SerializedProperty _overrideLipSyncToFaceTracking;
         private SerializedProperty _visemeDampenOverride;
         private SerializedProperty _visemeDampenAmount;
         private SerializedProperty _autoSetShapeKeys;
@@ -100,6 +101,8 @@ namespace NativeFTManager.Presentation
             _excludedSetNames = serializedObject.FindProperty(nameof(NativeFTManagerComponent.excludedSetNames));
             _setUseAllTrackingKeys = serializedObject.FindProperty(nameof(NativeFTManagerComponent.setUseAllTrackingKeys));
             _enableTrackingReapply = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableTrackingReapply));
+            _overrideLipSyncToFaceTracking = serializedObject.FindProperty(
+                nameof(NativeFTManagerComponent.overrideLipSyncToFaceTracking));
             _visemeDampenOverride = serializedObject.FindProperty(nameof(NativeFTManagerComponent.visemeDampenOverride));
             _visemeDampenAmount = serializedObject.FindProperty(nameof(NativeFTManagerComponent.visemeDampenAmount));
             _autoSetShapeKeys = serializedObject.FindProperty(nameof(NativeFTManagerComponent.autoSetShapeKeys));
@@ -175,6 +178,9 @@ namespace NativeFTManager.Presentation
             EditorGUILayout.Space();
             EditorGUILayout.LabelField(S("inspector.section.descriptor"), EditorStyles.boldLabel);
             EditorGUILayout.PropertyField(_setUseAllTrackingKeys, G("inspector.set_use_all_tracking_keys"));
+            EditorGUILayout.PropertyField(
+                _overrideLipSyncToFaceTracking,
+                G("inspector.override_lip_sync_to_face_tracking"));
             EditorGUILayout.PropertyField(_visemeDampenOverride, G("inspector.viseme_dampen"));
             var dampen = (VisemeDampenOverride)_visemeDampenOverride.enumValueIndex;
             if (dampen == VisemeDampenOverride.DampenTracking || dampen == VisemeDampenOverride.DampenVisemes)

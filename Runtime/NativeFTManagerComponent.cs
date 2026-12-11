@@ -45,6 +45,12 @@ namespace NativeFTManager
         [Tooltip("Enable Use All Tracking Keys on the Avatar Descriptor at build time")]
         public bool setUseAllTrackingKeys = true;
 
+        // 「Lip SyncをFace Tracking経由にする」。Viseme Dampenは、Lip SyncのモードがViseme Blend Shape Face Trackingのときだけ働く。
+        // 従来のViseme Blend Shapeのままだと、口のトラッキングに音声の口パクがそのまま足され、口が開きすぎる。
+        // 追加前に保存したコンポーネントも、初期化子の値（オン）で読まれる
+        [Tooltip("Switch LipSync from Viseme Blend Shape to Viseme Blend Shape Face Tracking at build time and copy its visemes to a Blendshapes Set. Viseme Dampen works only in that mode")]
+        public bool overrideLipSyncToFaceTracking = true;
+
         [Tooltip("Viseme Dampen written to the Avatar Descriptor at build time")]
         public VisemeDampenOverride visemeDampenOverride = VisemeDampenOverride.DoNotChange;
 

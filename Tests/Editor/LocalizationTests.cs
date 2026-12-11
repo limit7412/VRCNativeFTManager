@@ -107,6 +107,7 @@ namespace NativeFTManager.Tests
             "inspector.section.descriptor",
             "inspector.set_use_all_tracking_keys",
             "inspector.tracking_reapply",
+            "inspector.override_lip_sync_to_face_tracking",
             "inspector.viseme_dampen",
             "inspector.viseme_dampen_amount",
             "inspector.section.details",
