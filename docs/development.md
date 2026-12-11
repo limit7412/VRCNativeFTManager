@@ -38,21 +38,23 @@ AAOは1.9.21でネイティブFTに対応し、SetとParameter Behaviorsの対�
 本体のasmdefでは `versionDefines` でAAOの版（`KX_AAO_NATIVE_FT`、1.9.21以降）とSDKの版（`KX_VRC_SDK_AAO_FT`、AAO 1.9.21が対応を有効にする3.10.6-beta.4以降）を判定し、古い組み合わせのときに警告（W-14、W-15）を出すだけにしている。
 かつてAAO対策用に置いていた空のアセンブリ `NativeFTManager.Editor.AAOCompat`（`Editor/AAOCompat/`）は取り除き、そのGUIDは `booth_package.py` の `RETIRED_GUIDS` に載せた。
 
-ARKit BlendShape Generatorは必須の依存だが、`NativeFTManager.Editor` はGeneratorのアセンブリを参照しない。
-booth版はVPMの依存解決を通らず、同梱したGeneratorのunitypackageを取り込み忘れることがある。asmdefで参照すると、そのときEditorアセンブリ全体がコンパイルできず、警告も出せない。
+ARKit BlendShape GeneratorはVPM版では必須の依存だが、`NativeFTManager.Editor` はGeneratorのアセンブリを参照しない。
+booth版はGeneratorを同梱せず、Generatorの無いプロジェクトでも動かす。asmdefで参照すると、そのときEditorアセンブリ全体がコンパイルできず、警告も出せない。
 Generatorの型には `Editor/Infra/GeneratorAccess.cs` だけがリフレクションで触る。型やフィールドが見つからなければ `GeneratorAccess.IsInstalled` がfalseになり、W-20を出してアバターにGeneratorが無いのと同じに振る舞う。
 asmdefの `versionDefines` は `Packages/` のパッケージにしか効かず、`Assets/` に入るbooth版のGeneratorを判定できないので使わない。
 Set名の定数 `FaceTrackingSetNames.Generator` は `GeneratorAccess.DefaultSetName` に複製してある。Generatorを入れた構成のテスト（`GeneratorAccessTests`）が一致を確かめる。
-アバターにGeneratorのコンポーネントが無くSetも無いときは、Generator 0.2.2以降が公開する `ARKitBlendShapeGenerator.FaceTrackingSetMapping` を同じくリフレクションで呼び、メッシュのシェイプ名からSetを作る（`Editor/Infra/ShapeMappedSetReader.cs`、仕様書10.1のF-20）。`GetKeyNames()` の並びが `FaceTrackingGroupTable` と一致しないときは使わない。
-「ARKitをUEに変換」がオンなら、Setを作る前に `ARKitBlendShapeGenerator.UnifiedExpressionsConversion.ConvertArkitShapes(SkinnedMeshRenderer)` を同じくリフレクションで呼び、同じメッシュへUE名のシェイプキーを書き足す（`GeneratorAccess.ConvertToUnifiedExpressions`）。変換はGenerator 0.2.3から公開されており、それより古い版では何もしない。
+アバターにGeneratorのコンポーネントが無くSetも無いときは、本製品の対応表（`Editor/Domain/ShapeMappingTable.cs`）でメッシュのシェイプ名からSetを作る（`Editor/Infra/ShapeMappedSetReader.cs`、仕様書10.1のF-20）。
+「ARKitをUEに変換」がオンなら、Setを作る前に同じメッシュへUE名のシェイプキーを書き足す（`Editor/Infra/UnifiedExpressionsConverter.cs`）。
+対応表と変換は、かつてGeneratorが公開する `FaceTrackingSetMapping` と `UnifiedExpressionsConversion.ConvertArkitShapes` をリフレクションで呼んでいたもので、booth版からGeneratorの同梱を外すときに本製品へ移した。
+Generatorの側を変えたときに食い違わないよう、Generatorを入れた構成のテスト（`GeneratorParityTests`）が、同じ入力でGeneratorと同じ結果になることを確かめる。
 アバターにGeneratorのコンポーネントがあるときは、この変換を呼ばない。代わりにPrepareで、Generatorのフィールド `outputNaming` がARKitなら「両方」（`Both`）へ書き換える（`GeneratorAccess.EnableUnifiedExpressionsOutput`）。GeneratorはTransforming PhaseでManagerのApplyより先に動き、出力名がARKit以外なら元からあるARKit名のシェイプキーもUE名へ変換し、UE名を優先してSetを書くためである。
-「UE専用シェイプキーを追加で生成する」がオンなら、変換に続けて `UnifiedExpressionsConversion.GenerateUnifiedExpressionsOnlyShapes(SkinnedMeshRenderer)` を呼び、ARKitに対応する名前が無いUE名のシェイプキーを同じメッシュへ足す（`GeneratorAccess.GenerateUnifiedExpressionsOnlyShapes`）。アバターにGeneratorのコンポーネントがあるときは、Prepareで出力名を切り替えた後に、Generatorのフィールド `generateUnifiedExpressionsOnlyShapes` をオンにする（`GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration`）。メソッドもフィールドも依存の下限（0.2.3）より後の版で加わったので、無い版では何もせず、インスペクタの項目をグレーアウトする。CIが入れるGeneratorは下限の版なので、`GeneratorAccessTests` はメソッドとフィールドの有無で検証を切り替える。
+「UE専用シェイプキーを追加で生成する」がオンなら、変換に続けてGeneratorの `UnifiedExpressionsConversion.GenerateUnifiedExpressionsOnlyShapes(SkinnedMeshRenderer)` をリフレクションで呼び、ARKitに対応する名前が無いUE名のシェイプキーを同じメッシュへ足す（`GeneratorAccess.GenerateUnifiedExpressionsOnlyShapes`）。アバターにGeneratorのコンポーネントがあるときは、Prepareで出力名を切り替えた後に、Generatorのフィールド `generateUnifiedExpressionsOnlyShapes` をオンにする（`GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration`）。メソッドもフィールドも依存の下限（0.2.3）より後の版で加わったので、無い版では何もせず、インスペクタの項目をグレーアウトする。CIが入れるGeneratorは下限の版なので、`GeneratorAccessTests` はメソッドとフィールドの有無で検証を切り替える。
 CIの `EditMode tests` はGeneratorを入れた構成と入れない構成の両方で回す。テストのasmdefは `versionDefines` で `KX_TEST_GENERATOR_INSTALLED` を立て、構成ごとに検証を切り替える。
 かつてGeneratorは任意依存で、連携の処理はGeneratorが入っているときだけコンパイルする `NativeFTManager.Editor.GeneratorCompat` に置いていた。本体へ統合したあと、そのGUIDは `booth_package.py` の `RETIRED_GUIDS` に載せた。
 
 Generatorの版の下限は `package.json` の `vpmDependencies` にある。
-今の下限は、Generatorの安定版の0.2.3である。連携に使う型は、Set名の定数（`FaceTrackingSetNames`）が0.2.1-test3から、対応表（`FaceTrackingSetMapping`）が0.2.2から、UE変換（`UnifiedExpressionsConversion`）が0.2.3から含まれている。
-booth版は依存解決を通らず古いGeneratorが残ることがあるので、下限より古い版でも動くよう、型が無ければその機能だけを止める。
+今の下限は、Generatorの安定版の0.2.3である。連携に使う型は、Set名の定数（`FaceTrackingSetNames`）が0.2.1-test3から、UE専用シェイプキーの生成を持つ `UnifiedExpressionsConversion` が0.2.3から含まれている。
+booth版は依存解決を通らず古いGeneratorが入っていることがあるので、下限より古い版でも動くよう、型が無ければその機能だけを止める。
 下限を変えるときは、テストのワークフローの `GENERATOR_VERSION`（[ci.md](ci.md)）も揃える。
 
 ## EXメニューのアイコン

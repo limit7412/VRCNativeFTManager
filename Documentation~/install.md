@@ -19,24 +19,16 @@ Kx VRC NativeFT Managerの入れ方は3通りあり、どの経路で入れた�
 
 ## booth版（unitypackage）
 
-Releasesの `VRCNativeFTManager_<バージョン>.zip` に、unitypackageが2つ入っています。
+Releasesの `VRCNativeFTManager_<バージョン>.zip` に、本製品のunitypackageが1つ入っています。
+展開してUnityへドラッグすると `Assets/AtelierKairox/VRCNativeFTManager/` へ取り込まれます。
 
-| ファイル | 取り込み先 |
-| --- | --- |
-| `VRCNativeFTManager_<バージョン>.unitypackage` | `Assets/AtelierKairox/VRCNativeFTManager/` |
-| `VRCARKitBlendShapeGenerator_<バージョン>.unitypackage` | `Assets/AtelierKairox/VRCARKitBlendShapeGenerator/` |
+booth版には、Kx VRC ARKit BlendShape Generatorを同梱していません。
+DescriptorにあるSetの分割は、Generatorが無くても行えます。元からARKit名・UE名のシェイプキーを持つアバターなら、Setの作成と「ARKitをUEに変換」も本製品だけで行えます。
+Generatorが要るのは、MMDやVRChatの表情からARKitのシェイプキーを作るときと、「UE専用シェイプキーを追加で生成する」を使うときです。
+Generatorが無いあいだは警告（KxNFTM-W-20）が出ます（[必要環境と併用するパッケージ](requirements.md)）。
 
-本製品はKx VRC ARKit BlendShape Generatorを必須の依存に持ちます。
-booth版はVCC/ALCOMの依存解決を通らないので、Generatorのunitypackageを同梱しています。
-同梱するのは、本製品のリリースを作った時点で最新のGeneratorです。
-両方を展開してUnityへドラッグしてください。
-
-Generatorを取り込み忘れても、本製品はコンパイルが通り動きます。
-そのときは警告（KxNFTM-W-20）が出て、Generatorとの連携だけが止まります（[必要環境と併用するパッケージ](requirements.md)）。
-あとから取り込むときは、インスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」ボタンも使えます。GitHubのリリースからGeneratorの最新の安定版を取得し、GitHubが示すダイジェスト（sha256）と照合してから `Assets/AtelierKairox/VRCARKitBlendShapeGenerator/` へ取り込みます。ボタンはbooth版で、Generatorがまだ取り込まれていないときだけ出ます。
-
-Generatorをすでに入れている場合は、Generatorのunitypackageは取り込まなくて構いません。
-GeneratorをVCC/ALCOMで入れている場合は、Generatorのunitypackageを取り込まないでください。Generatorが二組になり、コンパイルが通らなくなります。
+Generatorは、インスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」ボタンで取り込めます。GitHubのリリースからGeneratorの最新の安定版を取得し、GitHubが示すダイジェスト（sha256）と照合してから `Assets/AtelierKairox/VRCARKitBlendShapeGenerator/` へ取り込みます。ボタンはbooth版で、Generatorがまだ取り込まれていないときだけ出ます。
+GeneratorをVCC/ALCOMやGeneratorのbooth版ですでに入れている場合は、ボタンは出ず、そのGeneratorと連携します。
 
 **VPM版と同時に入れないでください。**
 どちらもアセンブリ名が同じため、1つのプロジェクトへ両方を入れるとコンパイルが通りません。
@@ -68,7 +60,7 @@ unitypackageの取り込みはファイルの追加と上書きだけを行う�
 そこで「あとで」を選んだ場合は、インスペクタの先頭に出る「更新する」ボタンからいつでも実行できます。
 
 更新は、Releasesからbooth用zipを取得し、GitHubが示すダイジェスト（sha256）と照合してから取り込みます。
-取り込むのは本製品のunitypackageだけです。同梱のGeneratorは取り込まないので、Generatorは別に更新してください。
+取り込むのは本製品のunitypackageだけです。Generatorは別に更新してください。
 取り込みの前に、新しいバージョンに無くなったファイルを削除し、更新前のフォルダを `Temp/` へ控えます。
 取り込みは取り消せないため、実行前に確認を挟みます。
 フォルダの中を自分で書き換えている場合は、先に控えを取ってください。

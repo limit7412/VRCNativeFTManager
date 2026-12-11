@@ -24,8 +24,6 @@ AAOの版で切り替わる警告の分岐をコンパイルするため、任�
 ARKit BlendShape Generatorは必須の依存なので、作者のVPMリポジトリを登録して、ワークフローの `GENERATOR_VERSION` の版を入れる。
 この版は `package.json` の下限と揃え、下限の版でコンパイルできることを確かめる。
 
-`packaging` ジョブのzipの組み立ては、booth用zipへ同梱するGeneratorをGeneratorのリリースから取得するため、GitHub APIとリリースの配布URLへ通信する。
-
 ## Unityライセンスの設定
 
 実行にはリポジトリのsecretsへUnityアカウントの登録が必要である。
