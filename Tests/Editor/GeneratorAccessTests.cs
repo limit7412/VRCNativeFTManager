@@ -58,53 +58,6 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
-        public void FindBlendShapeNames_MapsArkitShapes_WhenTheGeneratorPublishesItsTable()
-        {
-            // 対応表の公開はGenerator 0.2.2から。依存の下限（0.2.3）を満たす版なら必ずある
-            Assert.That(FindType(GeneratorAccess.SetMappingTypeName), Is.Not.Null);
-            Assert.That(GeneratorAccess.CanMapShapes, Is.True);
-            var names = GeneratorAccess.FindBlendShapeNames(new[] { "eyeBlinkLeft", "jawOpen" });
-            var keys = NativeFTManager.Domain.FaceTrackingGroupTable.GetKeyNames().ToList();
-
-            Assert.That(names.Length, Is.EqualTo(NativeFTManager.Domain.FaceTrackingGroupTable.KeyCount));
-            Assert.That(names[keys.IndexOf("EyeClosedLeft")], Is.EqualTo("eyeBlinkLeft"));
-            Assert.That(names[keys.IndexOf("JawOpen")], Is.EqualTo("jawOpen"));
-            Assert.That(names[keys.IndexOf("TongueRoll")], Is.EqualTo(string.Empty));
-        }
-
-        [Test]
-        public void ConvertToUnifiedExpressions_AddsUeShapes_WhenTheGeneratorPublishesTheConversion()
-        {
-            // UE変換の公開はGenerator 0.2.3から。依存の下限（0.2.3）を満たす版なら必ずある
-            Assert.That(FindType(GeneratorAccess.ConversionTypeName), Is.Not.Null);
-            Assert.That(GeneratorAccess.CanConvertToUnifiedExpressions, Is.True);
-            var mesh = new Mesh
-            {
-                vertices = new[] { new Vector3(-1f, 0f, 0f), new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0f) },
-                triangles = new[] { 0, 1, 2 },
-            };
-            mesh.AddBlendShapeFrame("browInnerUp", 100f, new[] { Vector3.up, Vector3.up, Vector3.zero }, null, null);
-            var gameObject = new GameObject("Body");
-            try
-            {
-                var renderer = gameObject.AddComponent<SkinnedMeshRenderer>();
-                renderer.sharedMesh = mesh;
-
-                var converted = GeneratorAccess.ConvertToUnifiedExpressions(renderer);
-
-                Assert.That(converted, Is.EquivalentTo(new[] { "BrowInnerUpLeft", "BrowInnerUpRight" }));
-                Assert.That(renderer.sharedMesh, Is.Not.SameAs(mesh));
-                Assert.That(mesh.blendShapeCount, Is.EqualTo(1));
-                Object.DestroyImmediate(renderer.sharedMesh);
-            }
-            finally
-            {
-                Object.DestroyImmediate(gameObject);
-                Object.DestroyImmediate(mesh);
-            }
-        }
-
-        [Test]
         public void EnableUnifiedExpressionsOutput_SwitchesArkitToBoth()
         {
             var root = new GameObject("Avatar");
@@ -284,10 +237,6 @@ namespace NativeFTManager.Tests
                 Assert.That(GeneratorAccess.IsSetWriteEnabled(root), Is.False);
                 Assert.DoesNotThrow(() => GeneratorAccess.EnableSetWrite(root));
                 Assert.That(GeneratorAccess.SetName, Is.EqualTo(GeneratorAccess.DefaultSetName));
-                Assert.That(GeneratorAccess.CanMapShapes, Is.False);
-                Assert.That(GeneratorAccess.FindBlendShapeNames(new[] { "jawOpen" }), Is.Null);
-                Assert.That(GeneratorAccess.CanConvertToUnifiedExpressions, Is.False);
-                Assert.That(GeneratorAccess.ConvertToUnifiedExpressions(null), Is.Null);
                 Assert.That(GeneratorAccess.CanSetOutputNaming, Is.False);
                 Assert.That(GeneratorAccess.EnableUnifiedExpressionsOutput(root), Is.False);
                 Assert.That(GeneratorAccess.CanGenerateUnifiedExpressionsOnlyShapes, Is.False);

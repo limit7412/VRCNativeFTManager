@@ -154,12 +154,8 @@ namespace NativeFTManager.Presentation
             EditorGUILayout.Space();
             DrawInstallGeneratorButton();
 
-            // Generatorが導入されていなければ、連携の設定は効かないのでグレーアウトする（W-20で案内する）。
-            // 値は書き換えない。後からGeneratorを取り込めば、そのまま連携が有効になる
-            using (new EditorGUI.DisabledScope(!GeneratorAccess.IsInstalled))
-            {
-                EditorGUILayout.PropertyField(_autoSetShapeKeys, G("inspector.auto_set_shape_keys"));
-            }
+            // Generatorが無くても、本製品の対応表でメッシュのシェイプからSetを作れるので、グレーアウトしない
+            EditorGUILayout.PropertyField(_autoSetShapeKeys, G("inspector.auto_set_shape_keys"));
 
             DrawConvertArkitToUnifiedExpressions();
             DrawGenerateUnifiedExpressionsOnlyShapes();
@@ -215,16 +211,15 @@ namespace NativeFTManager.Presentation
 
         /// <summary>
         /// 「ARKitをUEに変換」。自動セットの下位の設定なので字下げして置く。
-        /// 自動セットがオフ、Generatorが無い、または変換に必要な処理を持たない版のときはグレーアウトする。
+        /// 自動セットがオフのとき、またはアバターのGeneratorが出力名を切り替えられない古い版のときはグレーアウトする。
+        /// アバターにGeneratorのコンポーネントが無ければ、本製品の中の変換（UnifiedExpressionsConverter）を使うので、Generatorは要らない。
         /// アバターにGeneratorのコンポーネントがあるときは、変換の代わりにGeneratorの出力名を切り替えるので、そのことを出す。
         /// どの場合も値は書き換えない
         /// </summary>
         private void DrawConvertArkitToUnifiedExpressions()
         {
             bool generatorComponent = _report != null && _report.Generator == GeneratorPresence.Present;
-            bool supported = generatorComponent
-                ? GeneratorAccess.CanSetOutputNaming
-                : GeneratorAccess.CanConvertToUnifiedExpressions;
+            bool supported = !generatorComponent || GeneratorAccess.CanSetOutputNaming;
             bool usable = supported
                           && (_autoSetShapeKeys.hasMultipleDifferentValues || _autoSetShapeKeys.boolValue);
 
@@ -240,25 +235,24 @@ namespace NativeFTManager.Presentation
             {
                 EditorGUILayout.HelpBox(S("inspector.convert_arkit_to_ue.generator_component"), MessageType.None);
             }
-            else if (GeneratorAccess.IsInstalled && !supported)
+            else if (!supported)
             {
-                // Generatorが無いときはW-20で案内するので、ここでは古い版のときだけ出す
+                // アバターのGeneratorが古い版のとき
                 EditorGUILayout.HelpBox(S("inspector.convert_arkit_to_ue.outdated"), MessageType.None);
             }
         }
 
         /// <summary>
         /// 「UE専用シェイプキーを追加で生成する」。「ARKitをUEに変換」の下位の設定なので、さらに字下げして置く。
-        /// 「ARKitをUEに変換」が使えないかオフのとき、またはGeneratorがUE専用シェイプキーの生成を持たない版のときはグレーアウトする。
+        /// 「ARKitをUEに変換」が使えないかオフのとき、またはGeneratorが無いかUE専用シェイプキーの生成を持たない版のときはグレーアウトする。
+        /// UE専用シェイプキーの生成は本製品の中に持たず、Generatorに任せる。
         /// アバターにGeneratorのコンポーネントがあるときは、生成の代わりにGeneratorの同じ設定をオンにする。
         /// どの場合も値は書き換えない
         /// </summary>
         private void DrawGenerateUnifiedExpressionsOnlyShapes()
         {
             bool generatorComponent = _report != null && _report.Generator == GeneratorPresence.Present;
-            bool convertSupported = generatorComponent
-                ? GeneratorAccess.CanSetOutputNaming
-                : GeneratorAccess.CanConvertToUnifiedExpressions;
+            bool convertSupported = !generatorComponent || GeneratorAccess.CanSetOutputNaming;
             bool supported = convertSupported
                              && (generatorComponent
                                  ? GeneratorAccess.CanEnableUnifiedExpressionsOnlyGeneration
@@ -278,9 +272,10 @@ namespace NativeFTManager.Presentation
 
             EditorGUI.indentLevel -= 2;
 
-            if (convertSupported && !supported)
+            if (convertSupported && !supported && GeneratorAccess.IsInstalled)
             {
-                // UE変換にも対応していない版のときは、「ARKitをUEに変換」の案内が更新を促すので重ねて出さない
+                // 出力名の切り替えにも対応していない版のときは、「ARKitをUEに変換」の案内が更新を促すので重ねて出さない。
+                // Generatorが無いときはW-20で案内する
                 EditorGUILayout.HelpBox(S("inspector.generate_ue_only.outdated"), MessageType.None);
             }
         }

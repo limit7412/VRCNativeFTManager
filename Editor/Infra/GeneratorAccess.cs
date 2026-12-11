@@ -4,15 +4,14 @@ using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using NativeFTManager.Domain;
 
 namespace NativeFTManager.Infra
 {
     /// <summary>
     /// Kx VRC ARKit BlendShape Generatorとの連携（仕様書10.1、F-12）
     ///
-    /// Generatorは必須の依存だが、型は直接参照せずリフレクションで引く。
-    /// booth版はVPMの依存解決を通らないので、同梱したGeneratorのunitypackageを取り込み忘れることがある。
+    /// GeneratorはVPM版では必須の依存だが、型は直接参照せずリフレクションで引く。
+    /// booth版はGeneratorを同梱せず、Generatorの無いプロジェクトでも動く。
     /// asmdefでGeneratorを参照すると、そのときEditorアセンブリ全体がコンパイルできず、警告すら出せない。
     /// Generatorが無い（または必要なフィールドを持たない古い版の）ときは<see cref="IsInstalled"/>がfalseになり、
     /// アバターにGeneratorが無いのと同じに振る舞う。
@@ -32,30 +31,16 @@ namespace NativeFTManager.Infra
         internal const string SetWriteFieldName = "writeFaceTrackingBlendshapesSet";
 
         /// <summary>
-        /// キーとシェイプの対応表を公開する型名。Generator 0.2.2以降にある。
-        /// アバターにGeneratorのコンポーネントが無いときに、ARKit名のシェイプからSetを作るのに使う（仕様書5.1）
-        /// </summary>
-        internal const string SetMappingTypeName = "ARKitBlendShapeGenerator.FaceTrackingSetMapping";
-
-        /// <summary>対応表の型の、シェイプ名からキーごとの割り当てを返すメソッド名</summary>
-        internal const string FindBlendShapeNamesMethodName = "FindBlendShapeNames";
-
-        /// <summary>対応表の型の、キーの名前を番号順に返すメソッド名</summary>
-        internal const string GetKeyNamesMethodName = "GetKeyNames";
-
-        /// <summary>
-        /// ARKit名のシェイプキーをUnified Expressions名へ変換する処理を公開する型名。Generator 0.2.3以降にある。
-        /// 「ARKitをUEに変換」で、アバターにGeneratorのコンポーネントが無いときに使う（仕様書5.1）
+        /// UE専用シェイプキーの生成を公開する型名。
+        /// 「UE専用シェイプキーを追加で生成する」で、アバターにGeneratorのコンポーネントが無いときに使う。
+        /// ARKit名からUE名への変換と、キーとシェイプの対応表は本製品の中に持つので、Generatorからは引かない
+        /// （UnifiedExpressionsConverter、ShapeMappingTable）
         /// </summary>
         internal const string ConversionTypeName = "ARKitBlendShapeGenerator.UnifiedExpressionsConversion";
 
-        /// <summary>変換の型の、レンダラーのメッシュへUE名のシェイプキーを書き足すメソッド名</summary>
-        internal const string ConvertArkitShapesMethodName = "ConvertArkitShapes";
-
         /// <summary>
         /// 変換の型の、ARKitに対応する名前が無いUE名のシェイプキー（UE専用シェイプキー）をレンダラーのメッシュへ書き足すメソッド名。
-        /// <see cref="ConvertArkitShapesMethodName"/>より後の版で加わったので、変換だけを持つ版もある。
-        /// 「UE専用シェイプキーを追加で生成する」で、アバターにGeneratorのコンポーネントが無いときに使う
+        /// この型を公開した最初の版には無い
         /// </summary>
         internal const string GenerateUnifiedExpressionsOnlyShapesMethodName = "GenerateUnifiedExpressionsOnlyShapes";
 
@@ -112,8 +97,6 @@ namespace NativeFTManager.Infra
         private static Type _componentType;
         private static FieldInfo _setWriteField;
         private static string _setName = DefaultSetName;
-        private static MethodInfo _findBlendShapeNames;
-        private static MethodInfo _convertArkitShapes;
         private static FieldInfo _outputNamingField;
         private static MethodInfo _generateUnifiedExpressionsOnlyShapes;
         private static FieldInfo _generateUnifiedExpressionsOnlyField;
@@ -153,63 +136,6 @@ namespace NativeFTManager.Infra
                 Resolve();
                 return _setName;
             }
-        }
-
-        /// <summary>
-        /// Generatorの対応表で、メッシュのシェイプ名からSetの割り当てを作れるか。
-        /// Generatorが導入されていても、対応表を公開する前の版（0.2.1以前）ならfalse。
-        /// 対応表のキーの並びがManagerの持つ並びと食い違うときもfalseにする。
-        /// Setはキーの番号を添字にした配列なので、並びが違うと別のキーへ割り当ててしまうためである
-        /// </summary>
-        public static bool CanMapShapes
-        {
-            get
-            {
-                Resolve();
-                return _findBlendShapeNames != null;
-            }
-        }
-
-        /// <summary>
-        /// Generatorの対応表で、シェイプ名からキーごとに割り当てるシェイプ名を引く。
-        /// 戻り値はキーの番号を添字にした配列で、割り当てが無いキーは空文字。使えないときはnull
-        /// </summary>
-        public static string[] FindBlendShapeNames(IEnumerable<string> blendShapeNames)
-        {
-            if (!CanMapShapes)
-            {
-                return null;
-            }
-
-            return _findBlendShapeNames.Invoke(null, new object[] { blendShapeNames }) as string[];
-        }
-
-        /// <summary>
-        /// GeneratorでARKit名のシェイプキーをUE名へ変換できるか。
-        /// Generatorが導入されていても、変換を公開する前の版ならfalse
-        /// </summary>
-        public static bool CanConvertToUnifiedExpressions
-        {
-            get
-            {
-                Resolve();
-                return _convertArkitShapes != null;
-            }
-        }
-
-        /// <summary>
-        /// レンダラーのメッシュにあるARKit名のシェイプキーから、UE名のシェイプキーを書き足す。
-        /// 書き足したときはメッシュの複製がレンダラーへ差し替わる。ビルド用の複製にだけ使う。
-        /// 戻り値は書き足したシェイプキー名で、使えないときはnull
-        /// </summary>
-        public static string[] ConvertToUnifiedExpressions(SkinnedMeshRenderer renderer)
-        {
-            if (!CanConvertToUnifiedExpressions || renderer == null)
-            {
-                return null;
-            }
-
-            return _convertArkitShapes.Invoke(null, new object[] { renderer }) as string[];
         }
 
         /// <summary>
@@ -266,7 +192,7 @@ namespace NativeFTManager.Infra
 
         /// <summary>
         /// GeneratorでUE専用シェイプキーをメッシュへ書き足せるか。
-        /// UE変換を公開していても、UE専用シェイプキーの生成を公開する前の版ならfalse
+        /// Generatorが導入されていても、UE専用シェイプキーの生成を公開する前の版ならfalse
         /// </summary>
         public static bool CanGenerateUnifiedExpressionsOnlyShapes
         {
@@ -433,8 +359,6 @@ namespace NativeFTManager.Infra
                 _setName = name;
             }
 
-            _findBlendShapeNames = ResolveSetMapping();
-            _convertArkitShapes = ResolveConversion(ConvertArkitShapesMethodName);
             _generateUnifiedExpressionsOnlyShapes = ResolveConversion(GenerateUnifiedExpressionsOnlyShapesMethodName);
             _outputNamingField = ResolveOutputNaming();
             var onlyField = _componentType.GetField(
@@ -464,45 +388,7 @@ namespace NativeFTManager.Infra
             return names.Contains(OutputNamingArkit) && names.Contains(OutputNamingBoth) ? field : null;
         }
 
-        /// <summary>
-        /// 対応表の型を引き、キーの並びがManagerの対応表（FaceTrackingGroupTable）と一致するときだけメソッドを返す
-        /// </summary>
-        private static MethodInfo ResolveSetMapping()
-        {
-            var mapping = FindType(SetMappingTypeName);
-            if (mapping == null)
-            {
-                return null;
-            }
-
-            var find = mapping.GetMethod(
-                FindBlendShapeNamesMethodName,
-                BindingFlags.Public | BindingFlags.Static,
-                null,
-                new[] { typeof(IEnumerable<string>) },
-                null);
-            var getKeyNames = mapping.GetMethod(
-                GetKeyNamesMethodName,
-                BindingFlags.Public | BindingFlags.Static,
-                null,
-                Type.EmptyTypes,
-                null);
-            if (find == null || find.ReturnType != typeof(string[])
-                || getKeyNames == null || getKeyNames.ReturnType != typeof(string[]))
-            {
-                return null;
-            }
-
-            var keyNames = getKeyNames.Invoke(null, null) as string[];
-            if (keyNames == null || !keyNames.SequenceEqual(FaceTrackingGroupTable.GetKeyNames()))
-            {
-                return null;
-            }
-
-            return find;
-        }
-
-        /// <summary>UE変換の型から名前でメソッドを引き、引数と戻り値の型が合うときだけ返す</summary>
+        /// <summary>UE専用シェイプキーの生成の型から名前でメソッドを引き、引数と戻り値の型が合うときだけ返す</summary>
         private static MethodInfo ResolveConversion(string methodName)
         {
             var conversion = FindType(ConversionTypeName);

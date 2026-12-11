@@ -3,8 +3,8 @@ namespace NativeFTManager.Domain
     /// <summary>
     /// Descriptorに1つもSetが無いときに、メッシュのシェイプ名から作る分割前のSet（仕様書5.1）
     ///
-    /// アバターにKx VRC ARKit BlendShape Generatorのコンポーネントが無くても、Generatorがプロジェクトにあれば、
-    /// Generatorの対応表で元からあるARKit名（またはUE名）のシェイプをキーへ割り当てられる。
+    /// アバターにKx VRC ARKit BlendShape Generatorのコンポーネントが無くても、本製品の対応表（ShapeMappingTable）で
+    /// 元からあるARKit名（またはUE名）のシェイプをキーへ割り当てられる。Generatorがプロジェクトに無くてもよい。
     /// 作ったSetはほかのSetと同じく、この後でグループごとに分割する
     /// </summary>
     internal static class ShapeMappedSet
