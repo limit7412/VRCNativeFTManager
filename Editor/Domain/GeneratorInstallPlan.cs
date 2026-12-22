@@ -5,11 +5,29 @@ using System.Linq;
 namespace NativeFTManager.Domain
 {
     /// <summary>
+    /// インスペクタの「MMDのシェイプキーからシェイプキーを作る」ボタンが、押されたときに行うこと
+    /// </summary>
+    internal enum GeneratorButtonAction
+    {
+        /// <summary>ボタンを出さない</summary>
+        Hidden,
+
+        /// <summary>Generatorを取得して取り込み、続けてアバターへ付ける</summary>
+        InstallAndAttach,
+
+        /// <summary>導入済みのGeneratorをアバターへ付ける</summary>
+        Attach,
+
+        /// <summary>グレーアウトして出す。VPM版で依存が解決されていないときで、W-20が直し方を案内する</summary>
+        Disabled,
+    }
+
+    /// <summary>
     /// booth版で、Kx VRC ARKit BlendShape Generatorを取得して取り込むときの規則。
     ///
     /// booth版はVPMの依存解決を通らないので、同梱したGeneratorのunitypackageを取り込み忘れることがある。
     /// インスペクタのボタンからGeneratorのリリースを取りに行けるようにする。
-    /// どの置かれ方でボタンを出すか、どのアセットを取るか、取り込んでよい中身か、をここに集めて検証できるようにする。
+    /// どのときにボタンを出すか、どのアセットを取るか、取り込んでよい中身か、をここに集めて検証できるようにする。
     /// 取得元とアセットの名前は、booth用zipへ同梱するときの`.github/scripts/fetch_generator.py`と同じにそろえる
     /// </summary>
     internal static class GeneratorInstallPlan
@@ -43,15 +61,51 @@ namespace NativeFTManager.Domain
         };
 
         /// <summary>
-        /// 取得のボタンを出すか。booth版で、Generatorがまだ取り込まれていないときだけ出す。
+        /// Generatorを取得して取り込んでよいか。booth版で、Generatorがまだ取り込まれていないときだけ真。
         ///
-        /// VPM版はVCC/ALCOMが依存を解決するので出さない。手で取り込むと同じアセンブリが二組になる。
-        /// Generatorが取り込み済みなら、古い版でも出さない。別の場所へ動かされていると、取り込みで二組になるためである。
-        /// 古い版の更新はW-20で案内する
+        /// VPM版はVCC/ALCOMが依存を解決するので取り込まない。手で取り込むと同じアセンブリが二組になる。
+        /// Generatorが取り込み済みなら、古い版でも取り込まない。別の場所へ動かされていると、取り込みで二組になるためである。
+        /// 古い版の更新はこの機能では扱わず、W-20が手動での更新を案内する
         /// </summary>
         public static bool ShouldOffer(InstallLocation location, bool generatorImported)
         {
             return location == InstallLocation.Booth && !generatorImported;
+        }
+
+        /// <summary>
+        /// 「MMDのシェイプキーからシェイプキーを作る」ボタンの出し方を決める。
+        /// Generatorの導入とアバターへの取り付けを、このボタン1つで行う。
+        ///
+        /// <paramref name="needed"/>は、アバターがGeneratorを必要としているか（AvatarFacts.GeneratorNeeded）。
+        /// 偽なら、Generatorの導入の有無に関わらず出さない。
+        /// <paramref name="usable"/>は連携に使えるGeneratorが導入されているか、
+        /// <paramref name="imported"/>は連携に使えない古い版も含めて、Generatorが取り込まれているか。
+        /// 古い版だけがあるときは出さない。更新はこのボタンで扱わないためである
+        /// </summary>
+        public static GeneratorButtonAction DecideButton(
+            InstallLocation location,
+            bool usable,
+            bool imported,
+            bool needed)
+        {
+            if (!needed)
+            {
+                return GeneratorButtonAction.Hidden;
+            }
+
+            if (usable)
+            {
+                return GeneratorButtonAction.Attach;
+            }
+
+            if (imported)
+            {
+                return GeneratorButtonAction.Hidden;
+            }
+
+            return ShouldOffer(location, false)
+                ? GeneratorButtonAction.InstallAndAttach
+                : GeneratorButtonAction.Disabled;
         }
 
         /// <summary>そのタグのGeneratorのリリースに添付されるbooth用zipの名前</summary>

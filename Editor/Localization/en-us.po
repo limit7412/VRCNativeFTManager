@@ -155,17 +155,11 @@ msgstr "Found (Blendshapes Set output is off)"
 msgid "inspector.status.generator_set_write"
 msgstr "Found (Blendshapes Set output is on)"
 
-msgid "inspector.install_generator"
-msgstr "Download & Import VRC ARKit BlendShape Generator"
-
-msgid "inspector.install_generator.tooltip"
-msgstr "Downloads the latest stable release of Kx VRC ARKit BlendShape Generator from GitHub and imports it into the project. Shown only in the booth version when the Generator is not imported"
-
 msgid "inspector.install_generator.running"
 msgstr "Downloading VRC ARKit BlendShape Generator..."
 
 msgid "inspector.install_generator.confirm"
-msgstr "The latest stable release of Kx VRC ARKit BlendShape Generator will be downloaded from GitHub and imported into {0}. The import cannot be undone. Continue?"
+msgstr "Kx VRC ARKit BlendShape Generator is not in the project. The latest stable release will be downloaded from GitHub and imported into {0}, and then attached to the avatar. The import cannot be undone. Continue?"
 
 msgid "generator_install.completed"
 msgstr "Imported Kx VRC ARKit BlendShape Generator."
@@ -213,7 +207,7 @@ msgid "inspector.generate_ue_only"
 msgstr "Also Generate UE-only Shape Keys"
 
 msgid "inspector.generate_ue_only.tooltip"
-msgstr "Also adds the Unified Expressions shape keys that have no ARKit counterpart (CheekSuck, JawBackward, the tongue movements and so on) to the face mesh during the build only, before the Set is built. Keys that can be made from existing shape keys are made from them, and some keys around the mouth are made by moving vertices. Keys without a source shape key are not made. The original mesh is not changed. When the avatar has a Generator component, the same setting of the Generator is turned on during the build only (the Generator settings in the scene are not changed). Has no effect while Convert ARKit to UE is off"
+msgstr "Also adds the Unified Expressions shape keys that have no ARKit counterpart (CheekSuck, JawBackward, the tongue movements and so on) to the face mesh during the build only, before the Set is built. Keys that can be made from existing shape keys are made from them, and some keys around the mouth are made by moving vertices. Keys without a source shape key are not made. The original mesh is not changed. When the avatar has a Generator component, the same setting of the Generator is turned on during the build only (the Generator settings in the scene are not changed). Has no effect while Convert ARKit to UE is off. This needs Kx VRC ARKit BlendShape Generator, so it is grayed out when the Generator is not in the project"
 
 msgid "inspector.generate_ue_only.outdated"
 msgstr "The Generator in the project is a version that cannot generate the UE-only shape keys, so Also Generate UE-only Shape Keys has no effect. Update the Generator."
@@ -222,7 +216,13 @@ msgid "inspector.attach_generator"
 msgstr "Create Shape Keys from MMD Shape Keys (Attach Plugin)"
 
 msgid "inspector.attach_generator.tooltip"
-msgstr "Creates a \"Kx ARKit BlendShape Generator\" object under the avatar root and adds a Kx VRC ARKit BlendShape Generator component to it (with an older Generator that only works on the avatar root, the component is added to the root itself). The object can be moved anywhere inside the avatar. At build time the Generator creates ARKit shape keys from the MMD shape keys, and when Auto-set Shape Keys is on, those shape keys are assigned to a Blendshapes Set. Use this for avatars without ARKit shape keys"
+msgstr "Creates a \"Kx ARKit BlendShape Generator\" object under the avatar root and adds a Kx VRC ARKit BlendShape Generator component to it (with an older Generator that only works on the avatar root, the component is added to the root itself). The object can be moved anywhere inside the avatar. At build time the Generator creates ARKit shape keys from the MMD shape keys, and when Auto-set Shape Keys is on, those shape keys are assigned to a Blendshapes Set. Shown only when the avatar has none of these: a Blendshapes Set, ARKit- or UE-named shape keys, MA Native Facial Tracking, or a Generator component"
+
+msgid "inspector.attach_generator.install"
+msgstr "Create Shape Keys from MMD Shape Keys (Install & Attach Plugin)"
+
+msgid "inspector.attach_generator.install.tooltip"
+msgstr "Kx VRC ARKit BlendShape Generator is not in the project, so the latest stable release is downloaded from GitHub and imported, and then a Generator component is attached to the avatar. At build time the Generator creates ARKit shape keys from the MMD shape keys. Shown only when the avatar has none of these: a Blendshapes Set, ARKit- or UE-named shape keys, or MA Native Facial Tracking"
 
 msgid "inspector.undo.attach_generator"
 msgstr "Attach ARKit BlendShape Generator"
@@ -881,7 +881,7 @@ msgid "diag.W-20"
 msgstr "[KxNFTM-W-20] ARKit BlendShape Generator is not installed in the project"
 
 msgid "diag.W-20:description"
-msgstr "Kx VRC ARKit BlendShape Generator was not found in the project, or it is an old version without the features this tool needs. Splitting the Sets on the Descriptor, and building a Set for an avatar that already has ARKit- or UE-named shape keys (including \"Convert ARKit to UE\"), work without the Generator. Creating ARKit shape keys from MMD or VRChat expressions needs the Generator. \"Also Generate UE-only Shape Keys\" has no effect without the Generator, so it is grayed out. The booth version does not include the Generator; if you need it, press Download & Import VRC ARKit BlendShape Generator in the inspector. For the VCC version, resolve the project dependencies again in VCC."
+msgstr "The avatar has no Blendshapes Set, no ARKit- or UE-named shape keys and no MA Native Facial Tracking, and Kx VRC ARKit BlendShape Generator was not found in the project. An old Generator without the features this tool needs is treated as missing. To drive the face of this avatar, the Generator is needed to create ARKit shape keys from MMD or VRChat expressions. In the booth version without the Generator, press Create Shape Keys from MMD Shape Keys (Install & Attach Plugin) in the inspector. When an old version is installed, that button is not shown, so update the Generator manually. For the VCC version, resolve the project dependencies again in VCC."
 
 msgid "diag.I-07"
 msgstr "[KxNFTM-I-07] Eye settings were switched to face tracking"
