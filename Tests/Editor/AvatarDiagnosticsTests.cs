@@ -62,12 +62,25 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
-        public void Evaluate_GeneratorNotInstalled_WarnsW20()
+        public void Evaluate_GeneratorNotInstalled_WarnsW20OnlyWhenTheAvatarNeedsIt()
         {
             var facts = CleanFacts();
             facts.Generator = GeneratorPresence.NotInstalled;
 
+            // Set、ARKit名・UE名のシェイプキー、MA Native Facial Trackingのどれかがあるアバターには知らせない
+            Assert.That(Codes(facts), Is.Empty);
+
+            facts.GeneratorNeeded = true;
             Assert.That(Codes(facts), Is.EqualTo(new[] { DiagnosticCodes.GeneratorNotInstalled }));
+        }
+
+        [Test]
+        public void Evaluate_GeneratorInstalledButNeeded_DoesNotWarnW20()
+        {
+            var facts = CleanFacts();
+            facts.GeneratorNeeded = true;
+
+            Assert.That(Codes(facts), Is.Empty);
         }
 
         [Test]

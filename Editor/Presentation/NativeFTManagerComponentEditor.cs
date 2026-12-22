@@ -191,14 +191,13 @@ namespace NativeFTManager.Presentation
             }
 
             EditorGUILayout.Space();
-            DrawInstallGeneratorButton();
 
             // Generatorが無くても、本製品の対応表でメッシュのシェイプからSetを作れるので、グレーアウトしない
             EditorGUILayout.PropertyField(_autoSetShapeKeys, G("inspector.auto_set_shape_keys"));
 
             DrawConvertArkitToUnifiedExpressions();
             DrawGenerateUnifiedExpressionsOnlyShapes();
-            DrawAttachGeneratorButton();
+            DrawGeneratorButton();
 
             EditorGUILayout.Space();
             DrawToggles();
@@ -420,80 +419,92 @@ namespace NativeFTManager.Presentation
             if (convertSupported && !supported && GeneratorAccess.IsInstalled)
             {
                 // 出力名の切り替えにも対応していない版のときは、「ARKitをUEに変換」の案内が更新を促すので重ねて出さない。
-                // Generatorが無いときはW-20で案内する
+                // Generatorが無いときは、項目のツールチップがGeneratorが要ることを伝える
                 EditorGUILayout.HelpBox(S("inspector.generate_ue_only.outdated"), MessageType.None);
             }
         }
 
         /// <summary>
-        /// 「VRC ARKit BlendShape GeneratorをDL&amp;インポートする」。
-        /// booth版で、Generatorがまだ取り込まれていないときだけ出す。取得中はグレーアウトする
+        /// 「MMDのシェイプキーからシェイプキーを作る」。Generatorの導入とアバターへの取り付けを、このボタン1つで行う。
+        ///
+        /// アバターにGeneratorのコンポーネントを付け、ARKitのシェイプを持たないアバターでもSetを作れるようにする。
+        /// booth版でGeneratorがプロジェクトに無ければ、先にGitHubのリリースから取得して取り込み、リロードの後で付ける。
+        /// 付け先は、対応するGeneratorならアバタールートの子に作るオブジェクト、古い版ならアバタールート（GeneratorAccess.Attach）。
+        /// 付いた後は、自動セットがGeneratorのSet書き込みをビルド中だけ有効にする。
+        ///
+        /// アバターがGeneratorを必要としないとき（Blendshapes Set、ARKit名・UE名のシェイプキー、MA Native Facial Tracking、
+        /// Generatorのコンポーネントのどれかがある）は出さない。アバターの外と複数選択中も出さない。
+        /// 連携に使えない古い版のGeneratorだけがあるときも出さない。更新はこのボタンで扱わない（GeneratorInstallPlan.DecideButton）
         /// </summary>
-        private static void DrawInstallGeneratorButton()
+        private void DrawGeneratorButton()
         {
-            if (!GeneratorInstaller.IsOffered)
+            if (_report == null || !_report.HasAvatar || _report.Descriptor == null)
             {
                 return;
             }
 
-            using (new EditorGUI.DisabledScope(GeneratorInstaller.IsRunning))
+            // 取得中はGeneratorがまだ無く、判定は「取得して付ける」のまま変わらない。押せないようにして進行を出す
+            var action = GeneratorInstallPlan.DecideButton(
+                PackageLocation.Location,
+                GeneratorAccess.IsInstalled,
+                GeneratorInstaller.IsImported,
+                _report.GeneratorNeeded);
+            if (action == GeneratorButtonAction.Hidden)
             {
-                var label = GeneratorInstaller.IsRunning
-                    ? new GUIContent(S("inspector.install_generator.running"))
-                    : G("inspector.install_generator");
+                return;
+            }
+
+            bool running = action == GeneratorButtonAction.InstallAndAttach && GeneratorInstaller.IsRunning;
+            GUIContent label;
+            if (running)
+            {
+                label = new GUIContent(S("inspector.install_generator.running"));
+            }
+            else if (action == GeneratorButtonAction.InstallAndAttach)
+            {
+                label = G("inspector.attach_generator.install");
+            }
+            else
+            {
+                label = G("inspector.attach_generator");
+            }
+
+            using (new EditorGUI.DisabledScope(running || action == GeneratorButtonAction.Disabled))
+            {
                 if (!GUILayout.Button(label))
                 {
                     return;
                 }
             }
 
-            // 取り込みはUndoできず、プロジェクトのファイルが増えるので、先に同意を取る
-            if (EditorUtility.DisplayDialog(
-                    S("dialog.title"),
-                    S("inspector.install_generator.confirm", GeneratorInstallPlan.InstallRoot),
-                    S("common.ok"),
-                    S("common.cancel")))
-            {
-                GeneratorInstaller.Run();
-            }
+            // 古い版のGeneratorはルートに付けるので、Managerがルートにあると同じインスペクタの並びが変わる。
+            // 子のオブジェクトに付ける場合も、選択中のオブジェクトの構成が変わり得るので、
+            // 保留中の変更を書き戻してから進め、この回の描画は打ち切る
+            serializedObject.ApplyModifiedProperties();
+            var avatarRoot = _report.Descriptor.gameObject;
 
-            // ダイアログで描画が途切れたので、この回は打ち切る
-            GUIUtility.ExitGUI();
-        }
-
-        /// <summary>
-        /// 「MMDのシェイプキーからシェイプキーを作る（プラグインをアタッチ）」。
-        /// アバターにGeneratorのコンポーネントを付け、ARKitのシェイプを持たないアバターでもSetを作れるようにする。
-        /// 付け先は、対応するGeneratorならアバタールートの子に作るオブジェクト、古い版ならアバタールート（GeneratorAccess.Attach）。
-        /// 付いた後は、自動セットがGeneratorのSet書き込みをビルド中だけ有効にする。
-        /// アバターの外、複数選択中、すでにGeneratorが付いているときは出さない。Generatorが導入されていなければグレーアウトする
-        /// </summary>
-        private void DrawAttachGeneratorButton()
-        {
-            if (_report == null || !_report.HasAvatar || _report.Descriptor == null
-                || _report.Generator == GeneratorPresence.Present)
+            if (action == GeneratorButtonAction.InstallAndAttach)
             {
-                return;
-            }
-
-            using (new EditorGUI.DisabledScope(!GeneratorAccess.IsInstalled))
-            {
-                if (GUILayout.Button(G("inspector.attach_generator")))
+                // 取り込みはUndoできず、プロジェクトのファイルが増えるので、先に同意を取る
+                if (EditorUtility.DisplayDialog(
+                        S("dialog.title"),
+                        S("inspector.install_generator.confirm", GeneratorInstallPlan.InstallRoot),
+                        S("common.ok"),
+                        S("common.cancel")))
                 {
-                    // 古い版のGeneratorはルートに付けるので、Managerがルートにあると同じインスペクタの並びが変わる。
-                    // 子のオブジェクトに付ける場合も、選択中のオブジェクトの構成が変わり得るので、
-                    // 保留中の変更を書き戻してから付け、この回の描画は打ち切る
-                    serializedObject.ApplyModifiedProperties();
-                    var generator = GeneratorAccess.Attach(
-                        _report.Descriptor.gameObject, S("inspector.undo.attach_generator"));
-                    if (generator != null)
-                    {
-                        EditorGUIUtility.PingObject(generator);
-                    }
-
-                    GUIUtility.ExitGUI();
+                    GeneratorInstaller.Run(avatarRoot);
                 }
             }
+            else
+            {
+                var generator = GeneratorAccess.Attach(avatarRoot, S("inspector.undo.attach_generator"));
+                if (generator != null)
+                {
+                    EditorGUIUtility.PingObject(generator);
+                }
+            }
+
+            GUIUtility.ExitGUI();
         }
 
         /// <summary>

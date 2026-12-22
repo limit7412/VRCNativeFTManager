@@ -25,10 +25,12 @@ Releasesの `VRCNativeFTManager_<バージョン>.zip` に、本製品のunitypa
 booth版には、Kx VRC ARKit BlendShape Generatorを同梱していません。
 DescriptorにあるSetの分割は、Generatorが無くても行えます。元からARKit名・UE名のシェイプキーを持つアバターなら、Setの作成と「ARKitをUEに変換」も本製品だけで行えます。
 Generatorが要るのは、MMDやVRChatの表情からARKitのシェイプキーを作るときと、「UE専用シェイプキーを追加で生成する」を使うときです。
-Generatorが無いあいだは警告（KxNFTM-W-20）が出ます（[必要環境と併用するパッケージ](requirements.md)）。
+アバターにBlendshapes Setも、ARKit名・UE名のシェイプキーも、MA Native Facial Trackingも無いのにGeneratorが見つからないときは、警告（KxNFTM-W-20）が出ます（[必要環境と併用するパッケージ](requirements.md)）。
 
-Generatorは、インスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」ボタンで取り込めます。GitHubのリリースからGeneratorの最新の安定版を取得し、GitHubが示すダイジェスト（sha256）と照合してから `Assets/AtelierKairox/VRCARKitBlendShapeGenerator/` へ取り込みます。ボタンはbooth版で、Generatorがまだ取り込まれていないときだけ出ます。
-GeneratorをVCC/ALCOMやGeneratorのbooth版ですでに入れている場合は、ボタンは出ず、そのGeneratorと連携します。
+そのようなアバターでは、インスペクタの「MMDのシェイプキーからシェイプキーを作る（プラグインを導入してアタッチ）」ボタンでGeneratorを取り込めます。GitHubのリリースからGeneratorの最新の安定版を取得し、GitHubが示すダイジェスト（sha256）と照合してから `Assets/AtelierKairox/VRCARKitBlendShapeGenerator/` へ取り込み、続けてアバターへGeneratorのコンポーネントを付けます。
+GeneratorをVCC/ALCOMやGeneratorのbooth版ですでに入れている場合は取り込まず、そのGeneratorをアバターへ付けます。
+連携に必要な機能を持たない古い版のGeneratorが入っているときは、ボタンが出ません。Generatorを手動で更新してください。
+「UE専用シェイプキーを追加で生成する」のためにGeneratorを入れるときは、Generatorのbooth版かリリースから手動で取り込みます。
 
 **VPM版と同時に入れないでください。**
 どちらもアセンブリ名が同じため、1つのプロジェクトへ両方を入れるとコンパイルが通りません。

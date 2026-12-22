@@ -18,7 +18,8 @@ namespace NativeFTManager.Infra
     /// 取得元はGeneratorのリポジトリの最新の安定版で、booth用zipの中のunitypackageを取り込む。
     /// 手順はSelfUpdaterと同じく、取得と検証を先に済ませ、プロジェクトのファイルへ触れるのを最後に寄せる。
     /// 自己更新と違って手元のファイルは消さないので、控えは取らない。
-    /// 取り込みが終わるとGeneratorのスクリプトがコンパイルされ、ドメインのリロードでGeneratorAccessが引き直す
+    /// 取り込みが終わるとGeneratorのスクリプトがコンパイルされ、ドメインのリロードでGeneratorAccessが引き直す。
+    /// 取り込みを頼んだアバターには、リロードの後でGeneratorのコンポーネントを付ける
     /// </summary>
     internal static class GeneratorInstaller
     {
@@ -28,6 +29,12 @@ namespace NativeFTManager.Infra
         private const int RequestTimeoutSeconds = 60;
         private const string UnityPackageExtension = ".unitypackage";
         private const string ManifestFileName = "package.json";
+
+        /// <summary>
+        /// 取り込みの後でGeneratorを付けるアバタールートのインスタンスIDを、ドメインのリロードをまたいで控えるキー。
+        /// 取り込みはコンパイルとリロードを起こすので、静的な変数では持ち越せない
+        /// </summary>
+        private const string PendingAttachKey = "NativeFTManager.GeneratorInstaller.PendingAttach";
 
         private static bool _isRunning;
 
@@ -43,22 +50,27 @@ namespace NativeFTManager.Infra
             get { return _isRunning; }
         }
 
-        /// <summary>取得のボタンを出すか。booth版で、Generatorがまだ取り込まれていないときだけ真</summary>
+        /// <summary>
+        /// Generatorがプロジェクトに取り込まれているか。連携に使えない古い版でも、取り込み先のフォルダーだけが残っていても真。
+        /// どちらの場合も、取り込むと同じアセンブリが二組になるか、残ったファイルと混ざる
+        /// </summary>
+        public static bool IsImported
+        {
+            get { return GeneratorAccess.IsImported || Directory.Exists(GeneratorInstallPlan.InstallRoot); }
+        }
+
+        /// <summary>取得して取り込んでよいか。booth版で、Generatorがまだ取り込まれていないときだけ真</summary>
         public static bool IsOffered
         {
-            get
-            {
-                return GeneratorInstallPlan.ShouldOffer(
-                    PackageLocation.Location,
-                    GeneratorAccess.IsImported || Directory.Exists(GeneratorInstallPlan.InstallRoot));
-            }
+            get { return GeneratorInstallPlan.ShouldOffer(PackageLocation.Location, IsImported); }
         }
 
         /// <summary>
         /// 最新の安定版を取得して取り込む。
+        /// <paramref name="attachTo"/>にアバタールートを渡すと、取り込みの後でGeneratorのコンポーネントを付ける。
         /// 呼ぶ前に利用者の同意を取ること。取り込みはUndoできない
         /// </summary>
-        public static void Run()
+        public static void Run(GameObject attachTo = null)
         {
             if (_isRunning || !IsOffered)
             {
@@ -72,6 +84,14 @@ namespace NativeFTManager.Infra
             }
 
             _isRunning = true;
+            if (attachTo != null)
+            {
+                SessionState.SetInt(PendingAttachKey, attachTo.GetInstanceID());
+            }
+            else
+            {
+                SessionState.EraseInt(PendingAttachKey);
+            }
 
             Send(() => UnityWebRequest.Get(LatestReleaseApiUrl), request =>
             {
@@ -95,6 +115,39 @@ namespace NativeFTManager.Infra
 
                 Download(asset, tag);
             });
+        }
+
+        /// <summary>
+        /// ドメインのリロードの後で、取り込みを頼んだアバターへGeneratorを付ける。
+        /// 控えはここで必ず消す。Generatorが使えないままリロードされたときに、後の無関係なリロードで付けないためである。
+        /// 付けられなかったときは何もしない。インスペクタのボタンが残り、利用者が押して付けられる
+        /// </summary>
+        [InitializeOnLoadMethod]
+        private static void ResumePendingAttach()
+        {
+            int instanceId = SessionState.GetInt(PendingAttachKey, 0);
+            if (instanceId == 0)
+            {
+                return;
+            }
+
+            SessionState.EraseInt(PendingAttachKey);
+
+            // リロードの直後はシーンのオブジェクトがまだ引けないことがあるので、エディタの次の更新まで待つ
+            EditorApplication.delayCall += () =>
+            {
+                var avatarRoot = EditorUtility.InstanceIDToObject(instanceId) as GameObject;
+                if (avatarRoot == null || !GeneratorAccess.IsInstalled || EditorApplication.isPlayingOrWillChangePlaymode)
+                {
+                    return;
+                }
+
+                var generator = GeneratorAccess.Attach(avatarRoot, S("inspector.undo.attach_generator"));
+                if (generator != null)
+                {
+                    EditorGUIUtility.PingObject(generator);
+                }
+            };
         }
 
         private static void Download(ReleaseAsset asset, string tag)
@@ -339,6 +392,7 @@ namespace NativeFTManager.Infra
         private static void Fail(string message)
         {
             _isRunning = false;
+            SessionState.EraseInt(PendingAttachKey);
 
             Debug.LogWarning("[NativeFTManager] " + message);
 

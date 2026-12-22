@@ -75,7 +75,7 @@ namespace NativeFTManager.Tests
             "inspector.auto_set_shape_keys",
             "inspector.convert_arkit_to_ue",
             "inspector.attach_generator",
-            "inspector.install_generator",
+            "inspector.attach_generator.install",
             "inspector.install_generator.running",
             "inspector.install_generator.confirm",
             "generator_install.completed",
