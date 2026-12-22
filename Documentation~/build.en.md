@@ -40,6 +40,6 @@ This package runs after that, so the added Sets are split and switched by the to
 When both write the same setting, the build uses the value from this package, because it writes later. This applies to Viseme Dampen (unless this package is set to DoNotChange) and the Eye Look correction.
 
 With "Clear base avatar configuration" enabled on MA Native Facial Tracking, Modular Avatar empties the Face Tracking Meshes, Sets and Parameter Behaviors on the Descriptor before adding its own.
-The Set written by Kx VRC ARKit BlendShape Generator is removed at that point too. This package reports it as KxNFTM-W-24.
+A version of Kx VRC ARKit BlendShape Generator that writes its Set after Modular Avatar keeps the Set in this case. Earlier versions write the Set before Modular Avatar, so the Set is removed. This package reports that as KxNFTM-W-24.
 
 The inspector also warns when the Face Tracking Meshes on the Descriptor and on MA Native Facial Tracking exceed the limit of 16 in total (KxNFTM-W-25), and when Set names are duplicated (KxNFTM-W-26). These two warnings appear in the inspector only.

@@ -153,8 +153,12 @@ namespace NativeFTManager.UseCase
                 report.Diagnostics.Insert(0, new Diagnostic(DiagnosticCodes.NoSets));
             }
 
-            // GeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。ビルドでも同じ警告を出す
-            if (generatorWillWrite && snapshot.Ma.ClearBaseConfiguration)
+            // 古い版のGeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。
+            // Setの書き込みをModular Avatarの後で行う版では消えないので、警告しない。
+            // ビルドでは、Setが実際に無かったときに同じ警告を出す
+            if (generatorWillWrite
+                && snapshot.Ma.ClearBaseConfiguration
+                && !GeneratorAccess.WritesSetAfterModularAvatar)
             {
                 report.Diagnostics.Add(new Diagnostic(DiagnosticCodes.GeneratorSetCleared));
             }

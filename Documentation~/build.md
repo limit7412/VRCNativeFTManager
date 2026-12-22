@@ -40,6 +40,6 @@ MA Native Facial Tracking（Modular Avatar 1.20.0以降）は、コンポーネ�
 両方が同じ設定を書くときは、後から書く本製品の値がビルド結果になります。対象は、Viseme Dampen（本製品がDoNotChange以外のとき）とEye Lookの補正です。
 
 MA Native Facial Trackingの「元のアバター設定をクリア」をオンにすると、Modular AvatarはDescriptorのFace Tracking Meshes・Set・Parameter Behaviorを空にしてから足します。
-Kx VRC ARKit BlendShape Generatorが書いたSetもこのとき消えます。本製品はそれをKxNFTM-W-24で知らせます。
+Kx VRC ARKit BlendShape Generatorは、Setの書き込みをModular Avatarの後で行う版なら、このときもSetが残ります。それより前の版はModular Avatarより先にSetを書くので、Setが消えます。本製品はそれをKxNFTM-W-24で知らせます。
 
 インスペクタは、DescriptorとMA Native Facial Trackingを合わせたFace Tracking Meshesが上限の16件を超えるとき（KxNFTM-W-25）と、Setの名前が重複するとき（KxNFTM-W-26）にも警告を出します。この2つはインスペクタだけの警告です。

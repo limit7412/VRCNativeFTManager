@@ -67,6 +67,13 @@ namespace NativeFTManager.Infra
         internal const string GetSearchRootsMethodName = "GetSearchRoots";
 
         /// <summary>
+        /// Generatorの、SetをDescriptorへ書き込むパスの型名。
+        /// この型を持つ版は、Setの書き込みだけをModular Avatarの後で行う。
+        /// それより前の版はModular Avatarの前に書くので、MA Native Facial Trackingの「元のアバター設定をクリア」でSetが消える
+        /// </summary>
+        internal const string SetWritePassTypeName = "ARKitBlendShapeGenerator.Handler.WriteFaceTrackingBlendshapesSetPass";
+
+        /// <summary>
         /// Generatorを子のオブジェクトに付けるときの、オブジェクトの名前。
         /// Generatorの右クリックのメニューが作るオブジェクトの名前と揃える
         /// </summary>
@@ -101,6 +108,7 @@ namespace NativeFTManager.Infra
         private static MethodInfo _generateUnifiedExpressionsOnlyShapes;
         private static FieldInfo _generateUnifiedExpressionsOnlyField;
         private static bool _canAttachToChild;
+        private static bool _writesSetAfterModularAvatar;
 
         /// <summary>
         /// Generatorがプロジェクトに導入され、連携に使えるか。
@@ -149,6 +157,20 @@ namespace NativeFTManager.Infra
             {
                 Resolve();
                 return IsInstalled && _canAttachToChild;
+            }
+        }
+
+        /// <summary>
+        /// GeneratorがSetをModular Avatarの後で書き込む版か。
+        /// trueなら、MA Native Facial Trackingの「元のアバター設定をクリア」がオンでもGeneratorのSetは残る。
+        /// Generatorが導入されていないとき、または書き込みのパスを持たない古い版ならfalse
+        /// </summary>
+        public static bool WritesSetAfterModularAvatar
+        {
+            get
+            {
+                Resolve();
+                return IsInstalled && _writesSetAfterModularAvatar;
             }
         }
 
@@ -378,6 +400,7 @@ namespace NativeFTManager.Infra
                 null,
                 new[] { typeof(Transform) },
                 null) != null;
+            _writesSetAfterModularAvatar = FindType(SetWritePassTypeName) != null;
         }
 
         /// <summary>出力名のフィールドを引き、列挙体にARKitと「両方」の値があるときだけ返す</summary>

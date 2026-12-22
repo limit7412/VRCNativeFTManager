@@ -67,7 +67,8 @@ namespace NativeFTManager.UseCase
                 var generatorSet = sets.FirstOrDefault(set => set.Name == state.GeneratorSetName);
                 if (generatorSet == null && state.MaClearsBaseConfiguration)
                 {
-                    // GeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。
+                    // 古い版のGeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。
+                    // Setの書き込みをModular Avatarの後で行う版ではSetが残るので、ここには来ない。
                     // 割り当てが少ないのとは原因も対処も違うので、別の警告にする
                     DiagnosticReporter.Report(new Diagnostic(DiagnosticCodes.GeneratorSetCleared), primary);
                 }

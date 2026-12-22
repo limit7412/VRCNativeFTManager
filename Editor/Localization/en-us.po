@@ -1028,7 +1028,7 @@ msgid "diag.W-24"
 msgstr "[KxNFTM-W-24] The Generator Set was cleared by MA Native Facial Tracking"
 
 msgid "diag.W-24:description"
-msgstr "\"Clear base avatar configuration\" is enabled on MA Native Facial Tracking, so the Blendshapes Set written by ARKit BlendShape Generator was removed. To use the Generator Set, disable that option on MA Native Facial Tracking."
+msgstr "\"Clear base avatar configuration\" is enabled on MA Native Facial Tracking, so the Blendshapes Set written by ARKit BlendShape Generator was removed. To use the Generator Set, update ARKit BlendShape Generator to a newer version or disable that option on MA Native Facial Tracking."
 
 msgid "diag.W-25"
 msgstr "[KxNFTM-W-25] Face Tracking Meshes exceed the limit"
