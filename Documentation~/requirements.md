@@ -22,7 +22,7 @@ VPM版では、Generatorは本製品の必須の依存です。
 booth版のzipには本製品のunitypackageだけが入っており、Generatorは同梱していません（[インストールと更新](install.md)）。
 
 本製品はGeneratorの型をリフレクションで引くので、Generatorが入っていないプロジェクトでもコンパイルが通り、動きます。
-そのときは警告（KxNFTM-W-20）を出し、インスペクタの「UE専用シェイプキーを追加で生成する」をグレーアウトします。
+そのときはインスペクタの「UE専用シェイプキーを追加で生成する」をグレーアウトします。アバターにBlendshapes Setも、ARKit名・UE名のシェイプキーも、MA Native Facial Trackingも無ければ、警告（KxNFTM-W-20）も出します。
 Setの分割と、次に述べるSetの作成と「ARKitをUEに変換」は、Generatorが無くても行います。
 状態表示のGeneratorの欄は「未導入」になります。
 Generatorを取り込むと、設定はそのままで連携が有効になります。

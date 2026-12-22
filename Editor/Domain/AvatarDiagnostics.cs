@@ -53,6 +53,13 @@ namespace NativeFTManager.Domain
         public bool AutoSetShapeKeys;
         public GeneratorPresence Generator;
         public bool GeneratorSetWriteEnabled;
+
+        /// <summary>
+        /// アバターがGeneratorを必要としているか。
+        /// 顔を動かす手段（Blendshapes Set、ARKit名・UE名のシェイプキー、MA Native Facial Tracking、Generatorのコンポーネント）が
+        /// どれも無いときに真。W-20と、インスペクタの「MMDのシェイプキーからシェイプキーを作る」ボタンを出す条件に使う
+        /// </summary>
+        public bool GeneratorNeeded;
         public IReadOnlyList<string> JerrysEvidence = new string[0];
         public bool HasJsTBridge;
 
@@ -123,7 +130,12 @@ namespace NativeFTManager.Domain
             switch (facts.Generator)
             {
                 case GeneratorPresence.NotInstalled:
-                    diagnostics.Add(new Diagnostic(DiagnosticCodes.GeneratorNotInstalled));
+                    // Generatorが無くても顔を動かせるアバターには知らせない
+                    if (facts.GeneratorNeeded)
+                    {
+                        diagnostics.Add(new Diagnostic(DiagnosticCodes.GeneratorNotInstalled));
+                    }
+
                     break;
                 case GeneratorPresence.Present:
                     if (!facts.AutoSetShapeKeys && !facts.GeneratorSetWriteEnabled)

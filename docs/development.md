@@ -43,7 +43,7 @@ Modular AvatarのMA Native Facial Tracking（`ModularAvatarNativeFT`）は1.20.0
 
 ARKit BlendShape GeneratorはVPM版では必須の依存だが、`NativeFTManager.Editor` はGeneratorのアセンブリを参照しない。
 booth版はGeneratorを同梱せず、Generatorの無いプロジェクトでも動かす。asmdefで参照すると、そのときEditorアセンブリ全体がコンパイルできず、警告も出せない。
-Generatorの型には `Editor/Infra/GeneratorAccess.cs` だけがリフレクションで触る。型やフィールドが見つからなければ `GeneratorAccess.IsInstalled` がfalseになり、W-20を出してアバターにGeneratorが無いのと同じに振る舞う。
+Generatorの型には `Editor/Infra/GeneratorAccess.cs` だけがリフレクションで触る。型やフィールドが見つからなければ `GeneratorAccess.IsInstalled` がfalseになり、アバターにGeneratorが無いのと同じに振る舞う。W-20は、そのうえでアバターに顔を動かす手段（Blendshapes Set、ARKit名・UE名のシェイプキー、MA Native Facial Tracking）が無いときだけ出す（`AvatarFacts.GeneratorNeeded`）。
 asmdefの `versionDefines` は `Packages/` のパッケージにしか効かず、`Assets/` に入るbooth版のGeneratorを判定できないので使わない。
 Set名の定数 `FaceTrackingSetNames.Generator` は `GeneratorAccess.DefaultSetName` に複製してある。Generatorを入れた構成のテスト（`GeneratorAccessTests`）が一致を確かめる。
 アバターにGeneratorのコンポーネントが無くSetも無いときは、本製品の対応表（`Editor/Domain/ShapeMappingTable.cs`）でメッシュのシェイプ名からSetを作る（`Editor/Infra/ShapeMappedSetReader.cs`、仕様書10.1のF-20）。
