@@ -157,9 +157,10 @@ namespace NativeFTManager.UseCase
 
             // Eye SyncのBehaviorが無いのにEyeClosedをEye Syncで止めると、まばたきが出なくなる。
             // その場合はEyeと同じ条件で切り替えるので、既定の重みもEyeにそろえる
-            foreach (var split in result.Created.Where(split => corrections.GetLayerGroup(split.Group) != split.Group))
+            // 連動のみのEyeClosedのSetは、Eye Syncの代わりの出力が無いので、常にEyeと同じ条件にする
+            foreach (var split in result.Created.Where(split => split.GetLayerGroup(corrections.GetLayerGroup) != split.Group))
             {
-                split.Data.Weight = split.GetWeight(plan.DefaultWeights[corrections.GetLayerGroup(split.Group)]);
+                split.Data.Weight = split.GetWeight(plan.DefaultWeights[split.GetLayerGroup(corrections.GetLayerGroup)]);
             }
             // 感度の倍率は、補正の計画（Eye SyncのApplyToBlendshapeが元の倍率を読む）の後で上げる（仕様書5.6）
             toggles.Sensitivity.ScaleMultipliers(result.Created, corrections.GetLayerGroup);
@@ -338,7 +339,7 @@ namespace NativeFTManager.UseCase
             foreach (var layer in plan.Layers)
             {
                 var setNames = result.Created
-                    .Where(split => layer.Groups.Contains(corrections.GetLayerGroup(split.Group)))
+                    .Where(split => layer.Groups.Contains(split.GetLayerGroup(corrections.GetLayerGroup)))
                     .Select(split => split.Data.Name)
                     .Concat(corrections.Gates
                         .Where(gate => layer.Gates.Any(planned => planned.Key == gate.Key))

@@ -60,6 +60,22 @@ namespace NativeFTManager.Domain
         /// 連動のみのSetは倍率を上げていないので、その重みをそのまま書くと動きが小さくなる。
         /// そこで連動のみのSetには、レイヤーがオンなら1、オフなら0を書く
         /// </summary>
+        /// <summary>
+        /// このSetの重みを切り替えるレイヤーのグループ。
+        /// 顔のEyeClosedのSetは、Eye SyncのBehaviorがあるとEye Syncがオンの間は止まり、Behaviorが代わりにまばたきを書く。
+        /// 連動のみのSetにはその代わりの出力が無いので、EyeClosedでも常にEyeと同じ条件（FT ∧ Eye）で切り替える
+        /// </summary>
+        /// <param name="getLayerGroup">顔のSetのグループから、レイヤーのグループを決める関数（CorrectionPlan.GetLayerGroup）</param>
+        public FaceTrackingGroup GetLayerGroup(Func<FaceTrackingGroup, FaceTrackingGroup> getLayerGroup)
+        {
+            if (LinkedOnly && Group == FaceTrackingGroup.EyeClosed)
+            {
+                return FaceTrackingGroup.Eye;
+            }
+
+            return getLayerGroup(Group);
+        }
+
         public float GetWeight(float layerWeight)
         {
             if (!LinkedOnly)

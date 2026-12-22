@@ -107,6 +107,14 @@ namespace NativeFTManager.UseCase
                 if (mapped != null)
                 {
                     sets.Add(mapped.Set);
+
+                    // ビルドは、Setを作るのに読んだメッシュをFace Tracking Meshesへ加える（ShapeMappedSetReader.AddToDescriptor）。
+                    // 見積もりはRendererごとに数えるので、ここでも加えた後のメッシュで数える
+                    meshes = new FaceTrackingMeshSet(
+                        meshes.TrackingRenderers.Concat(
+                            mapped.Renderers.Where(renderer => !meshes.TrackingRenderers.Contains(renderer))).ToArray(),
+                        meshes.LipSyncRenderer,
+                        meshes.LipSyncUsesVisemeShapes);
                 }
             }
 
@@ -162,7 +170,7 @@ namespace NativeFTManager.UseCase
                     string.Join(", ", snapshot.DuplicateSetNames)));
             }
 
-            Estimate(report, descriptor, sets, toggles, component, facts, excluded, linkedOnly);
+            Estimate(report, descriptor, sets, toggles, component, facts, excluded, linkedOnly, meshes);
             report.EstimateExcludesGenerator = generatorWillWrite
                                                && sets.All(set => set.Name != GeneratorAccess.SetName);
 
@@ -180,7 +188,8 @@ namespace NativeFTManager.UseCase
             NativeFTManagerComponent component,
             AvatarFacts facts,
             ICollection<string> excluded,
-            ICollection<string> linkedOnly)
+            ICollection<string> linkedOnly,
+            FaceTrackingMeshSet meshes)
         {
             var snapshot = report.Snapshot;
             var excludedRules = ComponentSettings.GetExcludedRules(component);
@@ -216,7 +225,7 @@ namespace NativeFTManager.UseCase
                 FaceTrackingDescriptorAccess.ReadLipSyncVisemeShapes(descriptor),
                 split.Sets,
                 custom.Rules,
-                snapshot.Meshes.GetKnownShapeNames());
+                meshes.GetKnownShapeNames());
             report.Estimate = BuildEstimate.Calculate(
                 split.Sets,
                 split.Created.Count,
@@ -224,7 +233,7 @@ namespace NativeFTManager.UseCase
                 existing,
                 toggles,
                 plan,
-                snapshot.Meshes.GetRendererCounter(),
+                meshes.GetRendererCounter(),
                 facts.OtherSyncedBits);
             report.Estimate.FxLayerCount += CountSuppressionLayers(component, facts);
 

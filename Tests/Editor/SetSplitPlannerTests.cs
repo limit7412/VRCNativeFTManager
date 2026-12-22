@@ -228,5 +228,20 @@ namespace NativeFTManager.Tests
             Assert.That(new SplitSet(FaceTrackingGroup.Lip, data, true).GetWeight(0.5f), Is.EqualTo(1f));
             Assert.That(new SplitSet(FaceTrackingGroup.Lip, data, true).GetWeight(0f), Is.EqualTo(0f));
         }
+
+        [Test]
+        public void GetLayerGroup_LinkedOnlyEyeClosed_AlwaysFollowsEye()
+        {
+            var data = FaceTrackingSetData.CreateEmpty("KxNFTM/EyeClosed", 1f);
+            var face = new SplitSet(FaceTrackingGroup.EyeClosed, data);
+            var linked = new SplitSet(FaceTrackingGroup.EyeClosed, data, true);
+
+            // Eye SyncのBehaviorがあるとき、顔のEyeClosedはEye Syncのレイヤーで切り替える
+            Assert.That(face.GetLayerGroup(group => group), Is.EqualTo(FaceTrackingGroup.EyeClosed));
+            Assert.That(linked.GetLayerGroup(group => group), Is.EqualTo(FaceTrackingGroup.Eye), "代わりの出力が無いので止めない");
+            Assert.That(
+                new SplitSet(FaceTrackingGroup.Lip, data, true).GetLayerGroup(group => group),
+                Is.EqualTo(FaceTrackingGroup.Lip));
+        }
     }
 }
