@@ -42,6 +42,15 @@ namespace NativeFTManager
         [Tooltip("Names of Blendshapes Sets that are kept as they are instead of being split into groups")]
         public List<string> excludedSetNames = new List<string>();
 
+        // Setの扱いの指定。どちらの一覧にも無いSetは、割り当てたシェイプから自動で決める（SetTreatmentPlanner）。
+        // 同じ名前が複数の一覧にあるときは、分割しない、顔のSet、連動のみの順に優先する
+
+        [Tooltip("Names of Blendshapes Sets that are treated as face Sets: split into groups, and subject to the sensitivity and the corrections")]
+        public List<string> faceSetNames = new List<string>();
+
+        [Tooltip("Names of Blendshapes Sets that only follow the toggles: split into groups, but not subject to the sensitivity or the corrections. For Sets that drive non-face shapes such as animal ears")]
+        public List<string> linkedOnlySetNames = new List<string>();
+
         [Tooltip("Enable Use All Tracking Keys on the Avatar Descriptor at build time")]
         public bool setUseAllTrackingKeys = true;
 

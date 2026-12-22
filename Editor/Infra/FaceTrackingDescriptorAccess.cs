@@ -209,72 +209,21 @@ namespace NativeFTManager.Infra
         }
 
         /// <summary>
-        /// Face Tracking Meshesにあるシェイプ名。カスタム補正の対象があるかを確かめるのに使う。
-        /// Face Tracking Meshesが空ならリップシンクのメッシュを読む。「シェイプキーを自動でセット」が
-        /// ビルド時にSetを作るときに読むメッシュと同じ選び方である。どちらも無ければ確かめようがないのでnullを返す
+        /// ネイティブFTが動かせるシェイプ名。カスタム補正の対象があるかを確かめるのに使う。
+        /// 読むメッシュは「シェイプキーを自動でセット」がSetを作るときと同じ選び方である（FaceTrackingMeshSet.GetMappingSources）。
+        /// どのメッシュも無ければ確かめようがないのでnullを返す
         /// </summary>
         public static HashSet<string> ReadFaceTrackingShapeNames(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null)
-            {
-                return null;
-            }
-
-            var meshes = (descriptor.faceTrackingMeshes ?? new List<SkinnedMeshRenderer>())
-                .Where(renderer => renderer != null && renderer.sharedMesh != null)
-                .Select(renderer => renderer.sharedMesh)
-                .ToList();
-            if (meshes.Count == 0 && descriptor.VisemeSkinnedMesh != null && descriptor.VisemeSkinnedMesh.sharedMesh != null)
-            {
-                meshes.Add(descriptor.VisemeSkinnedMesh.sharedMesh);
-            }
-
-            if (meshes.Count == 0)
-            {
-                return null;
-            }
-
-            var names = new HashSet<string>();
-            foreach (var mesh in meshes.Distinct())
-            {
-                for (int i = 0; i < mesh.blendShapeCount; i++)
-                {
-                    names.Add(mesh.GetBlendShapeName(i));
-                }
-            }
-
-            return names;
+            return descriptor != null ? FaceTrackingMeshSet.FromDescriptor(descriptor).GetKnownShapeNames() : null;
         }
 
         /// <summary>
-        /// シェイプ名を持つFace Tracking MeshのRendererの数を返す関数。見積もり（F-13）に使う。
-        /// SDKはRendererごとに数えるので、同じMeshを使うRendererもまとめない（issue #42）。
-        /// Face Tracking Meshesが空のときは、Rendererの数を数えられないので1つとして扱う
+        /// シェイプ名を持つFace Tracking MeshのRendererの数を返す関数。見積もり（F-13）に使う
         /// </summary>
         public static Func<string, int> GetRendererCounter(VRCAvatarDescriptor descriptor)
         {
-            var meshes = descriptor != null && descriptor.faceTrackingMeshes != null
-                ? descriptor.faceTrackingMeshes
-                    .Where(renderer => renderer != null && renderer.sharedMesh != null)
-                    .Select(renderer => renderer.sharedMesh)
-                    .ToArray()
-                : new Mesh[0];
-            if (meshes.Length == 0)
-            {
-                return shape => 1;
-            }
-
-            var cache = new Dictionary<string, int>();
-            return shape =>
-            {
-                if (!cache.TryGetValue(shape, out var count))
-                {
-                    count = meshes.Count(mesh => mesh.GetBlendShapeIndex(shape) >= 0);
-                    cache[shape] = count;
-                }
-
-                return count;
-            };
+            return FaceTrackingMeshSet.FromDescriptor(descriptor).GetRendererCounter();
         }
 
         /// <summary>

@@ -37,15 +37,54 @@ namespace NativeFTManager.Domain
     /// </summary>
     internal sealed class SplitSet
     {
-        public SplitSet(FaceTrackingGroup group, FaceTrackingSetData data)
+        public SplitSet(FaceTrackingGroup group, FaceTrackingSetData data, bool linkedOnly = false)
         {
             Group = group;
             Data = data;
+            LinkedOnly = linkedOnly;
         }
 
         public FaceTrackingGroup Group { get; }
 
         public FaceTrackingSetData Data { get; }
+
+        /// <summary>
+        /// 連動のみのSetから作ったか（SetTreatment.LinkedOnly）。
+        /// トグルでは切り替えるが、感度の倍率と表情補正は掛けない
+        /// </summary>
+        public bool LinkedOnly { get; }
+
+        /// <summary>
+        /// レイヤーがグループへ書く重みから、このSetへ書く重みを決める。
+        /// 感度のあるレイヤーは、倍率を上げたSetを前提に1より小さい重みを書く（仕様書5.6）。
+        /// 連動のみのSetは倍率を上げていないので、その重みをそのまま書くと動きが小さくなる。
+        /// そこで連動のみのSetには、レイヤーがオンなら1、オフなら0を書く
+        /// </summary>
+        /// <summary>
+        /// このSetの重みを切り替えるレイヤーのグループ。
+        /// 顔のEyeClosedのSetは、Eye SyncのBehaviorがあるとEye Syncがオンの間は止まり、Behaviorが代わりにまばたきを書く。
+        /// 連動のみのSetにはその代わりの出力が無いので、EyeClosedでも常にEyeと同じ条件（FT ∧ Eye）で切り替える
+        /// </summary>
+        /// <param name="getLayerGroup">顔のSetのグループから、レイヤーのグループを決める関数（CorrectionPlan.GetLayerGroup）</param>
+        public FaceTrackingGroup GetLayerGroup(Func<FaceTrackingGroup, FaceTrackingGroup> getLayerGroup)
+        {
+            if (LinkedOnly && Group == FaceTrackingGroup.EyeClosed)
+            {
+                return FaceTrackingGroup.Eye;
+            }
+
+            return getLayerGroup(Group);
+        }
+
+        public float GetWeight(float layerWeight)
+        {
+            if (!LinkedOnly)
+            {
+                return layerWeight;
+            }
+
+            return layerWeight > 0f ? 1f : 0f;
+        }
     }
 
     internal sealed class SetSplitResult
@@ -64,11 +103,13 @@ namespace NativeFTManager.Domain
         public IReadOnlyList<FaceTrackingSetData> Sets { get; }
 
         /// <summary>
-        /// 表情補正の対象のシェイプを引くSet。分割したSetだけにする。
+        /// 表情補正の対象のシェイプを引くSet。分割したSetのうち、顔のSetから作ったものだけにする。
         /// 分割しなかったSet（利用者が外したものと、既存のBehaviorが名前で指すもの）は利用者が重みを制御しているので、
-        /// その対応へ補正を足すと、Setの重みを0にしても補正だけが動き続けるため
+        /// その対応へ補正を足すと、Setの重みを0にしても補正だけが動き続けるため。
+        /// 連動のみのSetは耳などの顔以外のシェイプを動かすので、顔の動きを前提にした補正の対象にしない
         /// </summary>
-        public IReadOnlyList<FaceTrackingSetData> CorrectionSources => Created.Select(split => split.Data).ToArray();
+        public IReadOnlyList<FaceTrackingSetData> CorrectionSources =>
+            Created.Where(split => !split.LinkedOnly).Select(split => split.Data).ToArray();
 
         /// <summary>分割で作ったSet</summary>
         public IReadOnlyList<SplitSet> Created { get; }
@@ -83,6 +124,9 @@ namespace NativeFTManager.Domain
     /// 対応を移すだけなので、キーとシェイプの対応の総数は変わらない。
     /// 元のSetが複数あるときは、元のSetごとに分ける。同じキーに別のシェイプを割り当てたSetを、
     /// 1つにまとめられないためである
+    ///
+    /// 連動のみのSet（SetTreatment.LinkedOnly）も同じように分ける。分けたSetには印を付け、
+    /// 感度の倍率と表情補正の対象から外す
     /// </summary>
     internal static class SetSplitPlanner
     {
@@ -90,7 +134,8 @@ namespace NativeFTManager.Domain
             IReadOnlyList<FaceTrackingSetData> sets,
             ICollection<string> excludedNames,
             ICollection<string> namesReferencedByBehaviors,
-            Func<FaceTrackingGroup, float> defaultWeight)
+            Func<FaceTrackingGroup, float> defaultWeight,
+            ICollection<string> linkedOnlyNames = null)
         {
             if (defaultWeight == null)
             {
@@ -131,7 +176,9 @@ namespace NativeFTManager.Domain
                     if (data != null)
                     {
                         data.Name = ReserveSetName(group, sources.Count == 1 ? (int?)null : sourceIndex + 1, usedNames);
-                        created.Add(new SplitSet(group, data));
+                        var split = new SplitSet(group, data, IsLinkedOnly(sources[sourceIndex], linkedOnlyNames));
+                        data.Weight = split.GetWeight(data.Weight);
+                        created.Add(split);
                     }
                 }
             }
@@ -161,6 +208,11 @@ namespace NativeFTManager.Domain
             }
 
             return name;
+        }
+
+        private static bool IsLinkedOnly(FaceTrackingSetData source, ICollection<string> linkedOnlyNames)
+        {
+            return source.Name != null && linkedOnlyNames != null && linkedOnlyNames.Contains(source.Name);
         }
 
         private static SetKeepReason? GetKeepReason(

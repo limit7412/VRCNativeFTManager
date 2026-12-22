@@ -7,13 +7,14 @@ Kx NativeFT Managerのインスペクタの項目を、上から順に説明し�
 ## 状態と警告
 
 インスペクタの先頭には、DescriptorのBlendshapes Setの数と割り当てられたキーの数、Use All Tracking Keysの状態、Kx VRC ARKit BlendShape Generatorの有無とSet書き込みの状態が出ます。
+アバターにModular AvatarのMA Native Facial Trackingがあれば、その数と、ビルド時にDescriptorへ足されるSet・Parameter Behavior・メッシュの数も出ます。Setとキーの数、見積もり、警告は、足された後の内容で計算します（Modular Avatar 1.20.0以降）。
 その下に、設定やアバターの構成に問題があるときのエラー・警告・案内が `KxNFTM-` で始まる番号付きで出ます。原因と対処はそれぞれのメッセージに書いてあり、同じものがビルド時にもNDMFのコンソールへ出ます。
 
 ## シェイプキーの自動セット
 
 | 項目 | 既定 | 意味 |
 | --- | --- | --- |
-| シェイプキーを自動でセット | オン | ビルド時にシェイプキーをBlendshapes Setへ自動で割り当てる。アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあれば、そのSet書き込みをビルド中だけ有効にする（シーンのGeneratorの設定は変わらない）。無ければ、DescriptorにSetが1つも無いときに限り、本製品の対応表で顔のメッシュのARKit名・UE名のシェイプからSetを作る。プロジェクトにGeneratorが無くても作る |
+| シェイプキーを自動でセット | オン | ビルド時にシェイプキーをBlendshapes Setへ自動で割り当てる。アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあれば、そのSet書き込みをビルド中だけ有効にする（シーンのGeneratorの設定は変わらない）。無ければ、顔のメッシュのシェイプを割り当てたSetがDescriptorに無いときに限り、本製品の対応表で顔のメッシュのARKit名・UE名のシェイプからSetを作る。耳など顔以外のシェイプだけを割り当てたSetがあっても作る。プロジェクトにGeneratorが無くても作る |
 | ARKitをUEに変換 | オン | アバターにGeneratorのコンポーネントが無いとき、Setを作る前に、顔のメッシュのARKit名のシェイプキーからUnified Expressions名のシェイプキーをビルド中だけ書き足す。browInnerUp・cheekPuff・mouthPress・mouthFunnel・mouthLeft/Right のように、UEで左右や上下に分かれるキーがそれぞれ別に動く。元のメッシュは変わらない。アバターにGeneratorのコンポーネントがあるときは、ビルド中だけGeneratorの出力名をARKitから「両方」に切り替え、UE名のシェイプキーとSetをGeneratorに作らせる（シーンのGeneratorの設定は変わらず、出力名がARKit以外ならその設定に従う）。「シェイプキーを自動でセット」がオフのとき、アバターのGeneratorが出力名の切り替えに対応していない古い版のときはグレーアウトする。アバターにGeneratorのコンポーネントが無ければ、変換は本製品の中で行うので、Generatorは要らない |
 | UE専用シェイプキーを追加で生成する | オフ | 「ARKitをUEに変換」の下位の設定。CheekSuck・JawBackward・舌の動きのように、ARKitに対応する名前が無いUnified Expressionsのシェイプキーも、Setを作る前にビルド中だけ顔のメッシュへ足す。瞳の大きさのように既存のシェイプキーから作れるものはそこから作り、JawBackward・LipSuckCorner・MouthUpperDeepen・MouthTightenerは口まわりの頂点を動かして作る。元にするシェイプキーが無いものは作らない。元のメッシュは変わらない。アバターにGeneratorのコンポーネントがあるときは、ビルド中だけGeneratorの「UE専用シェイプキーを追加で生成する」をオンにして、Generatorに作らせる（シーンのGeneratorの設定は変わらず、Generator側ですでにオンならその設定に従う）。足したシェイプキーはSetに入るので、それらを書き込み先にする表情補正の規則も作られるようになる。「ARKitをUEに変換」がオフかグレーアウトしているとき、Generatorが入っていないかUE専用シェイプキーの生成に対応していない版のときはグレーアウトする |
 
@@ -161,6 +162,8 @@ Radialの中央（既定値）が等倍で、8段階で切り替わります。�
 | Viseme Dampen | DoNotChange | DescriptorのViseme Dampenのモード。DoNotChange ならDescriptorの値のまま。None・DampenTracking・DampenVisemes はDescriptorの同名のモードをそのまま書く |
 | 量 | 0.5 | Viseme Dampenと一緒に書く量（0〜1）。DampenTracking か DampenVisemes のときだけ出る |
 
+MA Native Facial TrackingもViseme Dampenを指定できます。本製品はModular Avatarより後に書くので、両方で指定するとビルド結果は本製品の値になります。インスペクタは欄の下にMA側の値を出し、食い違うときは警告にします。MA側の値を使うなら、本製品の指定を DoNotChange にしてください。
+
 DescriptorのEye Lookが目のフェイストラッキングを使わない設定（Eye Gaze ModeがBone Rotationで目のボーンが無い、Eyelids TypeがBlendshapesなど）なら、Setに目のキーがあるときに限り、ビルド中にFace Tracking向けに直します（KxNFTM-I-07）。インスペクタの警告（KxNFTM-W-21）のボタンで、シーンのDescriptorも同じ値にできます。書き換える値は[ビルド時に行うこと](build.md)にあります。
 
 ### 目の可動域
@@ -241,4 +244,25 @@ GeneratorのSetを使う場合、そのSetはビルド中にしか無いので�
 | 項目 | 既定 | 意味 |
 | --- | --- | --- |
 | Lerp Speed | 8 | トグルを切り替えたときに、Setの重みが追いつく速さ（0〜20）。0で即時に切り替わる |
+| Setの扱い | 自動 | DescriptorとMA Native Facial TrackingにあるSetの一覧。Setごとに「自動」「顔のSet」「連動のみ」「分割しない」から選ぶ。選んだ内容は下の3つの一覧に名前で入る |
 | 分割しないSet | 空 | ここに名前を入れたBlendshapes Setは、グループに分けずにそのまま残す。そのSetはトグルでは切り替わらず、表情補正の対象にもならない |
+| 顔のSetとして扱うSet | 空 | ここに名前を入れたSetは、自動の判定にかかわらず顔のSetとして扱う |
+| 連動のみにするSet | 空 | ここに名前を入れたSetは、自動の判定にかかわらず連動のみにする |
+
+### Setの扱い
+
+本製品はSetを次の3通りに扱います。
+
+| 扱い | 分割とトグル | 感度の倍率 | 表情補正 |
+| --- | --- | --- | --- |
+| 顔のSet | する | 掛ける | 対象にする |
+| 連動のみ | する | 掛けない | 対象にしない |
+| 分割しない | しない | 掛けない | 対象にしない |
+
+「連動のみ」は、耳やしっぽのように顔以外のシェイプをトラッキングキーで動かすSetのための扱いです。EXメニューのトグルを切れば顔と一緒に止まりますが、まばたきの平均（Eye Sync）や感度の倍率は耳のシェイプに掛かりません。
+
+「自動」のときは、Setが割り当てたシェイプで決めます。割り当てたシェイプがどれも顔のメッシュに無く、ほかのFace Tracking Meshにあるものは「連動のみ」、それ以外は「顔のSet」です。顔のメッシュは、対応表のシェイプ（ARKit名かUE名）を持つFace Tracking Meshと、ビゼームをシェイプで動かすときのリップシンクのメッシュです。
+
+顔と同じメッシュにある耳のシェイプを動かすSetは、この判定では「顔のSet」になります。一覧で「連動のみ」を選んでください。同じ名前が複数の一覧にあるときは、分割しない、顔のSet、連動のみの順に優先します。
+
+一覧に出るのは、シーンのDescriptorとMA Native Facial TrackingにあるSetです。ほかのツールがビルド中に足すSetは出ないので、扱いを変えるなら下の一覧へ名前を直接書きます。

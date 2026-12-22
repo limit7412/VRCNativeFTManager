@@ -169,7 +169,9 @@ namespace NativeFTManager.Domain
             int count = 0;
             foreach (var split in created)
             {
-                if (!GetEnabledChannel(getLayerGroup(split.Group)).HasValue)
+                // 連動のみのSetは、トグルには従うが感度の対象にしない。
+                // 倍率を上げない代わりに、段階のステートでは重みを1で書く（SplitSet.GetWeight）
+                if (split.LinkedOnly || !GetEnabledChannel(getLayerGroup(split.Group)).HasValue)
                 {
                     continue;
                 }

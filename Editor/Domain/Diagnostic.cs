@@ -144,6 +144,25 @@ namespace NativeFTManager.Domain
         /// <summary>カスタム補正のシェイプ名が空、または式に誤りがあり、生成しなかった</summary>
         public const string CustomCorrectionInvalid = "W-23";
 
+        /// <summary>
+        /// MA Native Facial Trackingの「元のアバター設定をクリア」で、GeneratorがDescriptorへ書いたSetが消えた。
+        /// GeneratorはModular Avatarより前にSetを書くためである
+        /// </summary>
+        public const string GeneratorSetCleared = "W-24";
+
+        /// <summary>
+        /// インスペクタで、MA Native Facial Trackingが足す分を含めたFace Tracking Meshesが上限を超える見込みだと知らせる
+        /// </summary>
+        public const string FaceTrackingMeshLimitExceeded = "W-25";
+
+        /// <summary>
+        /// インスペクタで、MA Native Facial Trackingが足すSetの名前が、ほかのSetと重なると知らせる
+        /// </summary>
+        public const string DuplicateSetNames = "W-26";
+
+        /// <summary>SDKがFace Tracking Meshesとして扱う件数の上限（SDK 3.10.6）</summary>
+        public const int FaceTrackingMeshLimit = 16;
+
         /// <summary>W-04の判定に使う、割り当てキー数の下限</summary>
         public const int GeneratorSetMinimumKeys = 10;
 
@@ -180,6 +199,9 @@ namespace NativeFTManager.Domain
                 { EyeLookNotFaceTracking, DiagnosticSeverity.Warning },
                 { CustomCorrectionShapeMissing, DiagnosticSeverity.Warning },
                 { CustomCorrectionInvalid, DiagnosticSeverity.Warning },
+                { GeneratorSetCleared, DiagnosticSeverity.Warning },
+                { FaceTrackingMeshLimitExceeded, DiagnosticSeverity.Warning },
+                { DuplicateSetNames, DiagnosticSeverity.Warning },
             };
 
         public static IEnumerable<string> All => Severities.Keys;

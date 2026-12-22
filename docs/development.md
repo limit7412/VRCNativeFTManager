@@ -36,6 +36,9 @@ CIでも実行されるが（[ci.md](ci.md)）、Unityライセンスのsecret�
 Avatar Optimizerの型には触らないため、AAO対策の処理は持たない。
 AAOは1.9.21でネイティブFTに対応し、SetとParameter Behaviorsの対象シェイプを自分で保護する。
 本体のasmdefでは `versionDefines` でAAOの版（`KX_AAO_NATIVE_FT`、1.9.21以降）とSDKの版（`KX_VRC_SDK_AAO_FT`、AAO 1.9.21が対応を有効にする3.10.6-beta.4以降）を判定し、古い組み合わせのときに警告（W-14、W-15）を出すだけにしている。
+Modular AvatarのMA Native Facial Tracking（`ModularAvatarNativeFT`）は1.20.0で加わった型で、本製品の依存の下限（1.12.0）には無い。
+本体とテストのasmdefでは `versionDefines` で1.20.0以降を判定し（`KX_MA_NATIVE_FT`）、型に触るコードを `MaNativeFtReader` とそのテストに閉じている。定義が無いときは、コンポーネントが1つも無いのと同じ結果を返す。
+ビルドのApplyはModular Avatarがマージした後のDescriptorを読むので、この型を使うのはインスペクタの見積もりと、「元のアバター設定をクリア」を知るPrepareだけである。
 かつてAAO対策用に置いていた空のアセンブリ `NativeFTManager.Editor.AAOCompat`（`Editor/AAOCompat/`）は取り除き、そのGUIDは `booth_package.py` の `RETIRED_GUIDS` に載せた。
 
 ARKit BlendShape GeneratorはVPM版では必須の依存だが、`NativeFTManager.Editor` はGeneratorのアセンブリを参照しない。

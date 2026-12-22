@@ -32,12 +32,17 @@ namespace NativeFTManager.Infra
         /// レイヤー1つ分を処理する。
         /// setNamesが空なら、そのレイヤーは何も切り替えないので取り除く
         /// </summary>
+        /// <param name="getWeight">
+        /// レイヤーがステートで書く重みから、Setごとの重みを決める関数。nullならどのSetにも同じ重みを書く。
+        /// 連動のみのSetに、感度の段階の重みを掛けないために使う
+        /// </param>
         public static Outcome Attach(
             AnimatorController fx,
             ToggleLayerPlan layerPlan,
             IReadOnlyList<string> setNames,
             float lerpSpeed,
-            System.Action<Object> saveAsset)
+            System.Action<Object> saveAsset,
+            System.Func<string, float, float> getWeight = null)
         {
             var layers = fx.layers;
             int index = System.Array.FindIndex(layers, layer => layer.name == layerPlan.Name);
@@ -71,7 +76,11 @@ namespace NativeFTManager.Infra
             foreach (var (weight, state) in on)
             {
                 Save(FaceTrackingStateBehaviorWriter.Add(
-                    state, setNames.Select(setName => (setName, weight)).ToArray(), lerpSpeed), saveAsset);
+                    state,
+                    setNames
+                        .Select(setName => (setName, getWeight != null ? getWeight(setName, weight) : weight))
+                        .ToArray(),
+                    lerpSpeed), saveAsset);
             }
 
             Save(FaceTrackingStateBehaviorWriter.Add(

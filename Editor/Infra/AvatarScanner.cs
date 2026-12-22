@@ -40,7 +40,9 @@ namespace NativeFTManager.Infra
                 // Generatorの導入漏れ（W-20）はアバターの外に置いたときも知らせる
                 Generator = GeneratorAccess.IsInstalled ? GeneratorPresence.None : GeneratorPresence.NotInstalled,
                 SetUseAllTrackingKeys = component.setUseAllTrackingKeys,
-                DescriptorUseAllTrackingKeys = FaceTrackingDescriptorAccess.GetUseAllTrackingKeys(descriptor),
+                // MA Native Facial Trackingがビルド時にオンにする分も、オンとして扱う
+                DescriptorUseAllTrackingKeys = FaceTrackingDescriptorAccess.GetUseAllTrackingKeys(descriptor)
+                                               || MaNativeFtReader.Read(avatarRoot).UseAllTrackingKeys,
                 // 可動域の上書きが有効なら、ビルドで書き込む角度でW-07を判定する
                 EyeLookAngles = EyeLookRange.GetEffectiveAngles(
                     FaceTrackingDescriptorAccess.GetEyeLookAngles(descriptor),

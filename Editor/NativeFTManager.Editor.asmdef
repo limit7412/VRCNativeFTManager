@@ -21,6 +21,11 @@
     "defineConstraints": [],
     "versionDefines": [
         {
+            "name": "nadena.dev.modular-avatar",
+            "expression": "1.20.0",
+            "define": "KX_MA_NATIVE_FT"
+        },
+        {
             "name": "com.anatawa12.avatar-optimizer",
             "expression": "1.9.21",
             "define": "KX_AAO_NATIVE_FT"

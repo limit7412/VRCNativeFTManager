@@ -44,6 +44,10 @@ namespace NativeFTManager.UseCase
 
             var state = context.GetState<BuildState>();
             state.GeneratorPresent = facts.Generator == GeneratorPresence.Present;
+
+            // MA Native Facial Trackingのコンポーネントは、ApplyのときにはModular Avatarが処理を終えている。
+            // 「元のアバター設定をクリア」の有無は、処理される前のここで読んで残す
+            state.MaClearsBaseConfiguration = MaNativeFtReader.Read(avatarRoot).ClearBaseConfiguration;
             if (facts.Generator == GeneratorPresence.Present)
             {
                 if (primary.autoSetShapeKeys)
