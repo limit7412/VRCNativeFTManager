@@ -205,6 +205,7 @@ namespace NativeFTManager.Tests
             Presentation.NativeFTManagerComponentEditor.TriggerLabelKeys
                 .Concat(Presentation.NativeFTManagerComponentEditor.CustomCorrectionModeLabelKeys)
                 .Concat(Presentation.NativeFTManagerComponentEditor.EyeLookDirectionLabelKeys)
+                .Concat(Presentation.NativeFTManagerComponentEditor.SetTreatmentLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.SourceLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.ToggleStateLabelKeys)
                 .Concat(Presentation.ExtraParameterEntryDrawer.ReleaseModeLabelKeys)

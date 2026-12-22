@@ -269,6 +269,24 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void ScaleMultipliers_SkipsLinkedOnlySets()
+        {
+            var config = new SensitivityConfig(false, true, 2f, true);
+            var lip = FaceTrackingSetData.CreateEmpty("KxNFTM/Lip/1", 1f);
+            lip.BlendShapeMultipliers[36] = 0.5f;
+            var ears = FaceTrackingSetData.CreateEmpty("KxNFTM/Lip/2", 1f);
+            ears.BlendShapeMultipliers[36] = 0.5f;
+
+            int scaled = config.ScaleMultipliers(
+                new[] { new SplitSet(FaceTrackingGroup.Lip, lip), new SplitSet(FaceTrackingGroup.Lip, ears, true) },
+                group => group);
+
+            Assert.That(scaled, Is.EqualTo(1));
+            Assert.That(lip.BlendShapeMultipliers[36], Is.EqualTo(1f));
+            Assert.That(ears.BlendShapeMultipliers[36], Is.EqualTo(0.5f), "連動のみのSetの倍率は上げない");
+        }
+
+        [Test]
         public void ScaleMultipliers_DoesNothingWhenTheMaxIsOne()
         {
             var config = new SensitivityConfig(true, true, 1f, true);

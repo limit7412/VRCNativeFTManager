@@ -28,5 +28,11 @@ namespace NativeFTManager.UseCase
         /// Set書き込みを止めたGeneratorは、利用者がSetを書かせないと決めたものとして扱う
         /// </summary>
         public bool GeneratorPresent;
+
+        /// <summary>
+        /// MA Native Facial Trackingの「元のアバター設定をクリア」がオンのコンポーネントがあったか。
+        /// あると、Modular Avatarより前にDescriptorへ書かれたSet（GeneratorのSet）は消える
+        /// </summary>
+        public bool MaClearsBaseConfiguration;
     }
 }

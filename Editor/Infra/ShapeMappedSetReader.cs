@@ -24,22 +24,30 @@ namespace NativeFTManager.Infra
     }
 
     /// <summary>
-    /// Descriptorに1つもSetが無いときに、本製品の対応表（ShapeMappingTable）でメッシュのシェイプからSetを作る（仕様書5.1）
+    /// 顔を動かすSetがDescriptorに無いときに、本製品の対応表（ShapeMappingTable）でメッシュのシェイプからSetを作る（仕様書5.1）
     ///
-    /// 読むメッシュは、DescriptorのFace Tracking Meshesに入っていればそれら、空ならリップシンクのメッシュ。
-    /// どちらも無い、または割り当てが1つも無いときはnullを返し、
-    /// 呼び出し側は従来どおりE-03にする
+    /// 読むメッシュは、DescriptorのFace Tracking Meshes。そのどれにも対応表のシェイプが無いときは、
+    /// リップシンクのメッシュも読む（FaceTrackingMeshSet.GetMappingSources）。
+    /// どのメッシュも無い、または割り当てが1つも無いときはnullを返す
     /// </summary>
     internal static class ShapeMappedSetReader
     {
         public static ShapeMappedSetSource Read(VRCAvatarDescriptor descriptor)
         {
-            if (descriptor == null)
+            return descriptor != null ? Read(FaceTrackingMeshSet.FromDescriptor(descriptor)) : null;
+        }
+
+        /// <summary>
+        /// メッシュの組からSetを作る。インスペクタが、MA Native Facial Trackingのメッシュを含めた組で見込むのにも使う
+        /// </summary>
+        public static ShapeMappedSetSource Read(FaceTrackingMeshSet meshes)
+        {
+            if (meshes == null)
             {
                 return null;
             }
 
-            var renderers = GetSourceRenderers(descriptor);
+            var renderers = meshes.GetMappingSources();
             if (renderers.Count == 0)
             {
                 return null;
@@ -117,21 +125,9 @@ namespace NativeFTManager.Infra
             }
         }
 
-        private static List<SkinnedMeshRenderer> GetSourceRenderers(VRCAvatarDescriptor descriptor)
+        private static IReadOnlyList<SkinnedMeshRenderer> GetSourceRenderers(VRCAvatarDescriptor descriptor)
         {
-            var meshes = (descriptor.faceTrackingMeshes ?? new List<SkinnedMeshRenderer>())
-                .Where(renderer => renderer != null && renderer.sharedMesh != null)
-                .Distinct()
-                .ToList();
-            if (meshes.Count > 0)
-            {
-                return meshes;
-            }
-
-            var lipSync = descriptor.VisemeSkinnedMesh;
-            return lipSync != null && lipSync.sharedMesh != null
-                ? new List<SkinnedMeshRenderer> { lipSync }
-                : new List<SkinnedMeshRenderer>();
+            return FaceTrackingMeshSet.FromDescriptor(descriptor).GetMappingSources();
         }
     }
 }

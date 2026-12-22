@@ -972,3 +972,69 @@ msgstr "[KxNFTM-I-08] 目の可動域を書き込みませんでした"
 
 msgid "diag.I-08:description"
 msgstr "目の可動域の上書きが有効ですが、DescriptorのEye Lookが無効のため書き込みません。可動域の上書きのためだけにEye Lookを有効にはしません。上書きを使うときは、DescriptorのEye Lookを有効にしてください。"
+
+msgid "inspector.status.ma_native_ft"
+msgstr "MA Native Facial Tracking"
+
+msgid "inspector.status.ma_native_ft_value"
+msgstr "{0}個（Set {1}、Parameter Behavior {2}、メッシュ {3}）"
+
+msgid "inspector.status.ma_native_ft_value_clear"
+msgstr "{0}個（Set {1}、Parameter Behavior {2}、メッシュ {3}）、元のアバター設定をクリア"
+
+msgid "inspector.viseme_dampen.ma_conflict"
+msgstr "MA Native Facial Tracking（{0}）はViseme Dampenを「{1}」に指定しています。本製品はModular Avatarより後に書くので、ビルド結果は本製品の値になります。MA側の値を使うなら、本製品の指定をDoNotChangeにしてください。"
+
+msgid "inspector.viseme_dampen.ma_kept"
+msgstr "MA Native Facial Tracking（{0}）の指定「{1}」がビルド結果になります。"
+
+msgid "inspector.viseme_dampen.ma_same"
+msgstr "MA Native Facial Tracking（{0}）の指定「{1}」と同じ値です。"
+
+msgid "inspector.set_treatments"
+msgstr "Setの扱い"
+
+msgid "inspector.set_treatments.none"
+msgstr "DescriptorとMA Native Facial TrackingにSetはありません"
+
+msgid "inspector.set_treatments.auto"
+msgstr "自動（{0}）"
+
+msgid "inspector.set_treatments.face"
+msgstr "顔のSet"
+
+msgid "inspector.set_treatments.linked_only"
+msgstr "連動のみ"
+
+msgid "inspector.set_treatments.kept"
+msgstr "分割しない"
+
+msgid "inspector.face_set_names"
+msgstr "顔のSetとして扱うSet"
+
+msgid "inspector.face_set_names.tooltip"
+msgstr "ここに名前を入れたBlendshapes Setは、割り当てたシェイプが顔のメッシュに無くても顔のSetとして扱い、感度の倍率と表情補正の対象にします"
+
+msgid "inspector.linked_only_set_names"
+msgstr "連動のみにするSet"
+
+msgid "inspector.linked_only_set_names.tooltip"
+msgstr "ここに名前を入れたBlendshapes Setは、トグルでは切り替えますが、感度の倍率と表情補正の対象にしません。耳やしっぽなど、顔以外のシェイプを動かすSetに使います"
+
+msgid "diag.W-24"
+msgstr "[KxNFTM-W-24] GeneratorのSetがMA Native Facial Trackingで消されました"
+
+msgid "diag.W-24:description"
+msgstr "MA Native Facial Trackingの「元のアバター設定をクリア」がオンのため、ARKit BlendShape Generatorが書いたBlendshapes Setが消えました。GeneratorのSetを使うなら、MA Native Facial Trackingのその設定をオフにしてください。"
+
+msgid "diag.W-25"
+msgstr "[KxNFTM-W-25] Face Tracking Meshesが上限を超えます"
+
+msgid "diag.W-25:description"
+msgstr "DescriptorとMA Native Facial TrackingのFace Tracking Meshesを合わせると{0}件になり、上限の{1}件を超えます。メッシュを減らしてください。"
+
+msgid "diag.W-26"
+msgstr "[KxNFTM-W-26] Blendshapes Setの名前が重複しています"
+
+msgid "diag.W-26:description"
+msgstr "DescriptorとMA Native Facial Trackingに、同じ名前のBlendshapes Setがあります: {0}。Modular Avatarはビルド時にこの重複をエラーとして知らせます。名前を変えてください。"

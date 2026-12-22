@@ -6,6 +6,8 @@ During the NDMF build, this package adds the following to the build copy of the 
 The settings that turn each of these on are described in [Settings](settings.en.md).
 
 - The Blendshapes Sets on the Descriptor are split by tracking key into Eye / EyeClosed / Pupil / Brow / Lip / Other (`KxNFTM/Eye` and so on). The original Sets are removed, and the total number of key-to-shape assignments stays the same. Sets listed in "Sets not to split" and Sets referenced by name from existing Parameter Behaviors or State Behaviors (KxNFTM-W-10) are kept as they are
+- When the Descriptor has no Set that assigns a shape of the face mesh and the avatar has no Generator component, a Set is built with this package's mapping table as set by "Auto-set Shape Keys". This also happens on an avatar where Modular Avatar's MA Native Facial Tracking only adds Sets for ears and the like
+- A Set that only assigns non-face shapes, such as ears, is treated as "Linked Only". It is split into groups and switched by the toggles, but the sensitivity multiplier and the expression corrections are not applied to it, and it is not a reason to correct Eye Look. The treatment can be changed in "Set Treatment" in the inspector ([Settings](settings.en.md))
 - Each toggle shown in the menu gets a synced Bool parameter (and, when the menu is generated at build time, a menu entry; with Menu Items in the hierarchy, the default and saved settings are read from the Menu Item), and FX layers switch the Set weights between 0 and 1. The parameters are `KxNFTM/FaceTracking`, `KxNFTM/EyeTracking`, `KxNFTM/LipTracking`, `KxNFTM/Pupil`, `KxNFTM/Visemes`, `KxNFTM/Emulation`, `KxNFTM/Limits` and `KxNFTM/EyeSync`, 8 bits in total with the default settings
 - A toggle with no Set to switch (such as Pupil on an avatar with ARKit shapes only) is removed from the Expressions Menu together with its synced parameter (KxNFTM-I-05). The same happens to a Menu Item left in the hierarchy for a correction that is not generated
 - For each sensitivity channel that is enabled, the Set multipliers are raised to the max multiplier and the Set weight is written per Radial step (see "How sensitivity works" below)
@@ -29,3 +31,15 @@ Jerry's has seven continuous sensitivities, but Parameter Behaviors of native Fa
 At build time the target Set multipliers are raised to the max multiplier, and each Radial step writes a Set weight that divides it back.
 The strength therefore changes in steps rather than continuously, and only the multipliers of the original Sets are scaled.
 Changing the sensitivity does not change how the corrections work.
+
+## Modular Avatar's MA Native Facial Tracking
+
+MA Native Facial Tracking (Modular Avatar 1.20.0 or later) adds the Face Tracking Meshes, Blendshapes Sets and Parameter Behaviors written on the component to the Descriptor at build time.
+This package runs after that, so the added Sets are split and switched by the toggles too. The added Parameter Behaviors are left untouched. They keep running when a toggle in the Expressions Menu is turned off.
+
+When both write the same setting, the build uses the value from this package, because it writes later. This applies to Viseme Dampen (unless this package is set to DoNotChange) and the Eye Look correction.
+
+With "Clear base avatar configuration" enabled on MA Native Facial Tracking, Modular Avatar empties the Face Tracking Meshes, Sets and Parameter Behaviors on the Descriptor before adding its own.
+The Set written by Kx VRC ARKit BlendShape Generator is removed at that point too. This package reports it as KxNFTM-W-24.
+
+The inspector also warns when the Face Tracking Meshes on the Descriptor and on MA Native Facial Tracking exceed the limit of 16 in total (KxNFTM-W-25), and when Set names are duplicated (KxNFTM-W-26). These two warnings appear in the inspector only.

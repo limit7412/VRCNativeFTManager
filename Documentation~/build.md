@@ -6,6 +6,8 @@ English: [build.en.md](build.en.md)
 それぞれを有効にする設定は[設定項目](settings.md)にあります。
 
 - DescriptorのBlendshapes Setを、トラッキングキーの種類でEye / EyeClosed / Pupil / Brow / Lip / Otherに分ける（`KxNFTM/Eye` など）。元のSetは消え、キーとシェイプの対応の総数は変わらない。「分割しないSet」に入れたSetと、既存のParameter BehaviorかState Behaviorが名前で参照しているSet（KxNFTM-W-10）は分けずに残す
+- 顔のメッシュのシェイプを割り当てたSetがDescriptorに無く、アバターにGeneratorのコンポーネントも無ければ、「シェイプキーを自動でセット」に従って本製品の対応表でSetを作る。Modular AvatarのMA Native Facial Trackingが耳などのSetだけを足したアバターでも作る
+- 耳など顔以外のシェイプだけを割り当てたSetは「連動のみ」として扱う。グループに分けてトグルで切り替えるが、感度の倍率と表情補正は掛けず、Eye Lookを直す理由にもしない。扱いはインスペクタの「Setの扱い」で変えられる（[設定項目](settings.md)）
 - メニューに出すトグルごとに同期Boolのパラメーターを作り（ビルド時に作る形ならメニューも作り、ヒエラルキーのMenu Itemの形ならMenu Itemから既定値と保存を読み）、FXのレイヤーでSetの重みを0と1に切り替える。パラメーターは `KxNFTM/FaceTracking`、`KxNFTM/EyeTracking`、`KxNFTM/LipTracking`、`KxNFTM/Pupil`、`KxNFTM/Visemes`、`KxNFTM/Emulation`、`KxNFTM/Limits`、`KxNFTM/EyeSync` で、既定の設定なら計8bit
 - 切り替えるSetが無いトグル（ARKitのシェイプしか持たないアバターのPupilなど）は、EXメニューの項目と同期パラメーターを外す（KxNFTM-I-05）。生成しない表情補正のトグルのMenu Itemがヒエラルキーに残っているときも同じく外す
 - 感度を有効にした系統は、Setの倍率を上限の倍率まで上げ、Radialの段階ごとのステートでSetの重みを書く（下の「感度の仕組み」）
@@ -29,3 +31,15 @@ Jerry'sの感度は7系統の連続値でしたが、ネイティブFTのParamet
 ビルド時に対象のSetの倍率を上限の倍率まで上げておき、Radialの段階ごとにSetの重みを割り戻して書きます。
 そのため段階の間は連続して変わらず、倍率は元のSetの倍率にだけ掛かります。
 感度を変えても、表情補正の効き方は変わりません。
+
+## Modular AvatarのMA Native Facial Trackingとの関係
+
+MA Native Facial Tracking（Modular Avatar 1.20.0以降）は、コンポーネントに書いたFace Tracking Meshes・Blendshapes Set・Parameter Behaviorを、ビルド時にDescriptorへ足します。
+本製品はその後で動くので、足されたSetも分割とトグルの対象になります。足されたParameter Behaviorには手を加えません。EXメニューのトグルを切っても、そのBehaviorは動き続けます。
+
+両方が同じ設定を書くときは、後から書く本製品の値がビルド結果になります。対象は、Viseme Dampen（本製品がDoNotChange以外のとき）とEye Lookの補正です。
+
+MA Native Facial Trackingの「元のアバター設定をクリア」をオンにすると、Modular AvatarはDescriptorのFace Tracking Meshes・Set・Parameter Behaviorを空にしてから足します。
+Kx VRC ARKit BlendShape Generatorが書いたSetもこのとき消えます。本製品はそれをKxNFTM-W-24で知らせます。
+
+インスペクタは、DescriptorとMA Native Facial Trackingを合わせたFace Tracking Meshesが上限の16件を超えるとき（KxNFTM-W-25）と、Setの名前が重複するとき（KxNFTM-W-26）にも警告を出します。この2つはインスペクタだけの警告です。

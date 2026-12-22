@@ -55,6 +55,14 @@ namespace NativeFTManager.Presentation
             nameof(EyeLookRangeSettings.right),
         };
 
+        /// <summary>Setの扱いの表示名。並びはSetTreatmentの宣言順に一致させる</summary>
+        internal static readonly IReadOnlyList<string> SetTreatmentLabelKeys = new[]
+        {
+            "inspector.set_treatments.face",
+            "inspector.set_treatments.linked_only",
+            "inspector.set_treatments.kept",
+        };
+
         /// <summary>十字に並べる入力欄1つの幅の上限と、欄どうしの間隔</summary>
         private const float EyeLookRangeCellMaxWidth = 120f;
 
@@ -64,6 +72,8 @@ namespace NativeFTManager.Presentation
 
         private SerializedProperty _lerpSpeed;
         private SerializedProperty _excludedSetNames;
+        private SerializedProperty _faceSetNames;
+        private SerializedProperty _linkedOnlySetNames;
         private SerializedProperty _setUseAllTrackingKeys;
         private SerializedProperty _enableTrackingReapply;
         private SerializedProperty _visemeDampenOverride;
@@ -98,6 +108,8 @@ namespace NativeFTManager.Presentation
 
             _lerpSpeed = serializedObject.FindProperty(nameof(NativeFTManagerComponent.lerpSpeed));
             _excludedSetNames = serializedObject.FindProperty(nameof(NativeFTManagerComponent.excludedSetNames));
+            _faceSetNames = serializedObject.FindProperty(nameof(NativeFTManagerComponent.faceSetNames));
+            _linkedOnlySetNames = serializedObject.FindProperty(nameof(NativeFTManagerComponent.linkedOnlySetNames));
             _setUseAllTrackingKeys = serializedObject.FindProperty(nameof(NativeFTManagerComponent.setUseAllTrackingKeys));
             _enableTrackingReapply = serializedObject.FindProperty(nameof(NativeFTManagerComponent.enableTrackingReapply));
             _visemeDampenOverride = serializedObject.FindProperty(nameof(NativeFTManagerComponent.visemeDampenOverride));
@@ -184,6 +196,8 @@ namespace NativeFTManager.Presentation
                 EditorGUI.indentLevel--;
             }
 
+            DrawMaVisemeDampen();
+
             EditorGUILayout.Space();
             DrawEyeLookRange();
 
@@ -202,11 +216,115 @@ namespace NativeFTManager.Presentation
             {
                 EditorGUI.indentLevel++;
                 EditorGUILayout.PropertyField(_lerpSpeed, G("inspector.lerp_speed"));
+                DrawSetTreatments();
                 EditorGUILayout.PropertyField(_excludedSetNames, G("inspector.excluded_set_names"), true);
+                EditorGUILayout.PropertyField(_faceSetNames, G("inspector.face_set_names"), true);
+                EditorGUILayout.PropertyField(_linkedOnlySetNames, G("inspector.linked_only_set_names"), true);
                 EditorGUI.indentLevel--;
             }
 
             serializedObject.ApplyModifiedProperties();
+        }
+
+        /// <summary>
+        /// MA Native Facial TrackingがViseme Dampenを指定しているとき、その値を欄の下に出す。
+        /// Modular Avatarより後に書く本製品の指定が優先されるので、食い違うときは警告にする。
+        /// 本製品が「変更しない」なら、MA側の値がそのまま使われる
+        /// </summary>
+        private void DrawMaVisemeDampen()
+        {
+            var ma = _report?.Snapshot?.Ma;
+            if (ma == null || ma.VisemeDampen == VisemeDampenOverride.DoNotChange)
+            {
+                return;
+            }
+
+            string value = ma.VisemeDampen == VisemeDampenOverride.None
+                ? ma.VisemeDampen.ToString()
+                : ma.VisemeDampen + " " + ma.VisemeDampenAmount.ToString("0.##");
+            var own = (VisemeDampenOverride)_visemeDampenOverride.enumValueIndex;
+            if (ma.ConflictsWithVisemeDampen(own, _visemeDampenAmount.floatValue))
+            {
+                EditorGUILayout.HelpBox(
+                    S("inspector.viseme_dampen.ma_conflict", ma.VisemeDampenSourceName, value),
+                    MessageType.Warning);
+                return;
+            }
+
+            EditorGUILayout.HelpBox(
+                S(
+                    own == VisemeDampenOverride.DoNotChange
+                        ? "inspector.viseme_dampen.ma_kept"
+                        : "inspector.viseme_dampen.ma_same",
+                    ma.VisemeDampenSourceName,
+                    value),
+                MessageType.None);
+        }
+
+        /// <summary>
+        /// DescriptorとMA Native Facial TrackingにあるSetの一覧と、Setごとの扱いの選択。
+        /// 「自動」はどの一覧にも名前を入れない状態で、割り当てたシェイプから決めた扱いを括弧で添える。
+        /// ほかを選ぶと、その扱いの名前の一覧へSet名を入れる。
+        /// ビルド中にしか無いSetは出せないので、そのSetの扱いは下の名前の一覧へ直接書く
+        /// </summary>
+        private void DrawSetTreatments()
+        {
+            EditorGUILayout.LabelField(G("inspector.set_treatments"));
+
+            var decisions = _report != null
+                ? _report.SetTreatments
+                    .Where(decision => !string.IsNullOrEmpty(decision.Name))
+                    .GroupBy(decision => decision.Name)
+                    .Select(group => group.First())
+                    .ToArray()
+                : new SetTreatmentDecision[0];
+            EditorGUI.indentLevel++;
+            if (decisions.Length == 0)
+            {
+                EditorGUILayout.LabelField(S("inspector.set_treatments.none"), EditorStyles.miniLabel);
+            }
+
+            foreach (var decision in decisions)
+            {
+                var options = new[] { S("inspector.set_treatments.auto", S(SetTreatmentLabelKeys[(int)decision.Automatic])) }
+                    .Concat(SetTreatmentLabelKeys.Select(key => S(key)))
+                    .ToArray();
+                int current = decision.Specified.HasValue ? 1 + (int)decision.Specified.Value : 0;
+                int selected = EditorGUILayout.Popup(decision.Name, current, options);
+                if (selected != current)
+                {
+                    SelectSetTreatment(decision.Name, selected == 0 ? (SetTreatment?)null : (SetTreatment)(selected - 1));
+                }
+            }
+
+            EditorGUI.indentLevel--;
+        }
+
+        private void SelectSetTreatment(string setName, SetTreatment? treatment)
+        {
+            SetListMembership(_excludedSetNames, setName, treatment == SetTreatment.Kept);
+            SetListMembership(_faceSetNames, setName, treatment == SetTreatment.Face);
+            SetListMembership(_linkedOnlySetNames, setName, treatment == SetTreatment.LinkedOnly);
+        }
+
+        /// <summary>
+        /// 文字列の配列から名前を取り除き、memberがtrueなら末尾へ1つだけ入れる
+        /// </summary>
+        private static void SetListMembership(SerializedProperty list, string value, bool member)
+        {
+            for (int i = list.arraySize - 1; i >= 0; i--)
+            {
+                if (list.GetArrayElementAtIndex(i).stringValue == value)
+                {
+                    list.DeleteArrayElementAtIndex(i);
+                }
+            }
+
+            if (member)
+            {
+                list.arraySize++;
+                list.GetArrayElementAtIndex(list.arraySize - 1).stringValue = value;
+            }
         }
 
         /// <summary>
@@ -1091,6 +1209,21 @@ namespace NativeFTManager.Presentation
                     S("inspector.status.use_all_tracking_keys"),
                     S(report.UseAllTrackingKeys ? "common.on" : "common.off"));
                 EditorGUILayout.LabelField(S("inspector.status.generator"), S(GetGeneratorStatusKey(report)));
+
+                var ma = report.Snapshot != null ? report.Snapshot.Ma : null;
+                if (ma != null && ma.IsPresent)
+                {
+                    EditorGUILayout.LabelField(
+                        S("inspector.status.ma_native_ft"),
+                        S(
+                            ma.ClearBaseConfiguration
+                                ? "inspector.status.ma_native_ft_value_clear"
+                                : "inspector.status.ma_native_ft_value",
+                            ma.ComponentCount,
+                            ma.Sets.Count,
+                            ma.Behaviors.Count,
+                            ma.Meshes.Count));
+                }
             }
 
             foreach (var diagnostic in report.Diagnostics)
