@@ -33,7 +33,7 @@ zipからの手動インストールとbooth版（unitypackage）の手順、お
 DescriptorのBlendshapes Setは、アバターにKx VRC ARKit BlendShape Generatorがあればビルド中にGeneratorが書きます。無ければDescriptorのSetをそのまま使い、Setが1つも無いときは顔のメッシュのARKit名・UE名のシェイプからビルド中に作ります。元からARKitのシェイプを持つアバターなら、オートフィルを押さなくてかまいません。
 既存のオブジェクト（アバタールートを含む）へ「Add Component」で付けることもできますが、その場合のEXメニューはビルド時に作られ、ヒエラルキーでは編集できません（[EXメニュー](Documentation~/settings.md#exメニュー)）。
 
-Jerry's Face Tracking Templatesと同じアバターでの併用は勧めません。残っているとインスペクタとビルドで警告（KxNFTM-W-27）が出ます。本製品はJerry'sを取り除かないので、不要ならJerry'sのプレハブを外してからアップロードしてください。
+Jerry's Face Tracking Templatesと同じアバターでの併用は勧めません。VRCFTのOSCで動く従来版が残っているとき（KxNFTM-W-27）と、8.0系のネイティブFace Tracking版があるとき（KxNFTM-W-28）に、インスペクタとビルドで警告が出ます。本製品はJerry'sを取り除かないので、不要ならJerry'sのプレハブを外してからアップロードしてください。
 Jerry'sとの違いは[Jerry'sからの移行](Documentation~/jerrys.md)に、ビルドでアバターに加わるものは[ビルド時に行うこと](Documentation~/build.md)にあります。
 
 ## ドキュメント

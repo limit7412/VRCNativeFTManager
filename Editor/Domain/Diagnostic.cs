@@ -165,6 +165,12 @@ namespace NativeFTManager.Domain
         /// </summary>
         public const string JerrysDetected = "W-27";
 
+        /// <summary>
+        /// Jerry's Face Tracking Templatesの8.0系（ネイティブFace Tracking版）が載っている。
+        /// 従来版（W-27）とは併用したときに起きることが違うので、番号を分ける
+        /// </summary>
+        public const string JerrysNativeDetected = "W-28";
+
         /// <summary>SDKがFace Tracking Meshesとして扱う件数の上限（SDK 3.10.6）</summary>
         public const int FaceTrackingMeshLimit = 16;
 
@@ -177,6 +183,7 @@ namespace NativeFTManager.Domain
                 { OutsideAvatar, DiagnosticSeverity.Error },
                 { NoSets, DiagnosticSeverity.NonFatal },
                 { JerrysDetected, DiagnosticSeverity.Warning },
+                { JerrysNativeDetected, DiagnosticSeverity.Warning },
                 { StateBehaviorUnavailable, DiagnosticSeverity.NonFatal },
                 { KeyMismatch, DiagnosticSeverity.NonFatal },
                 { GeneratorSetWriteOff, DiagnosticSeverity.Warning },

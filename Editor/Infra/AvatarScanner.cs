@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
 using VRC.SDK3.Avatars.Components;
@@ -21,6 +22,9 @@ namespace NativeFTManager.Infra
 
         /// <summary>Avatar Optimizerのコンポーネントの名前空間。型は参照しない</summary>
         private const string AaoNamespace = "Anatawa12.AvatarOptimizer";
+
+        /// <summary>VRCFuryのコンポーネントの型名。型は参照しない</summary>
+        private const string VrcFuryComponentType = "VF.Model.VRCFury";
 
         public static AvatarFacts Scan(
             GameObject avatarRoot,
@@ -84,10 +88,13 @@ namespace NativeFTManager.Infra
             var controllerParameterNames = CollectControllerParameterNames(avatarRoot, descriptor).ToArray();
             facts.HasFaceEmo = controllerParameterNames.Any(names => names.Contains(FaceEmoParameterNames.ForceBypassEnable));
 
-            facts.JerrysEvidence = JerrysDetection.Detect(
-                controllerParameterNames,
-                maParameterNames,
-                avatarRoot.GetComponentsInChildren<Transform>(true).Select(t => t.name));
+            // Jerry'sにはVRCFury版があり、8.0系はVRCFury版だけなので、VRCFuryが参照するコントローラも判定に加える
+            var jerrysControllerParameterNames = controllerParameterNames
+                .Concat(CollectVrcFuryControllerParameterNames(behaviours))
+                .ToArray();
+            var objectNames = avatarRoot.GetComponentsInChildren<Transform>(true).Select(t => t.name).ToArray();
+            facts.JerrysEvidence = JerrysDetection.Detect(jerrysControllerParameterNames, maParameterNames, objectNames);
+            facts.JerrysNativeEvidence = JerrysDetection.DetectNative(jerrysControllerParameterNames, objectNames);
 
             var sensitivityParameters = toggles.Sensitivity.Channels.Select(SensitivityConfig.GetParameterName).ToArray();
             var published = new HashSet<string>(
@@ -219,6 +226,74 @@ namespace NativeFTManager.Infra
                 {
                     yield return controller.parameters.Select(parameter => parameter.name).ToArray();
                 }
+            }
+        }
+
+        /// <summary>
+        /// VRCFuryのコンポーネントが参照するコントローラのパラメーター名を集める。
+        /// VRCFuryの型は参照できないので、シリアライズされたプロパティからコントローラへの参照を拾う
+        /// </summary>
+        private static IEnumerable<IReadOnlyCollection<string>> CollectVrcFuryControllerParameterNames(
+            IEnumerable<MonoBehaviour> behaviours)
+        {
+            foreach (var behaviour in behaviours)
+            {
+                if (behaviour.GetType().FullName != VrcFuryComponentType)
+                {
+                    continue;
+                }
+
+                var controllers = new HashSet<AnimatorController>();
+                using (var serialized = new SerializedObject(behaviour))
+                {
+                    var property = serialized.GetIterator();
+                    var enterChildren = true;
+                    while (property.Next(enterChildren))
+                    {
+                        // Jerry's 8.0系のFullControllerはシェイプ名や式の長い配列を持つ。参照を含まない配列には入らない
+                        enterChildren = !IsPrimitiveArray(property);
+                        if (property.propertyType != SerializedPropertyType.ObjectReference)
+                        {
+                            continue;
+                        }
+
+                        var controller = Resolve(property.objectReferenceValue as RuntimeAnimatorController);
+                        if (controller != null)
+                        {
+                            controllers.Add(controller);
+                        }
+                    }
+                }
+
+                foreach (var controller in controllers)
+                {
+                    yield return controller.parameters.Select(parameter => parameter.name).ToArray();
+                }
+            }
+        }
+
+        private static bool IsPrimitiveArray(SerializedProperty property)
+        {
+            if (property.propertyType == SerializedPropertyType.String)
+            {
+                return true;
+            }
+
+            if (!property.isArray)
+            {
+                return false;
+            }
+
+            switch (property.arrayElementType)
+            {
+                case "string":
+                case "int":
+                case "float":
+                case "bool":
+                case "char":
+                    return true;
+                default:
+                    return false;
             }
         }
 
