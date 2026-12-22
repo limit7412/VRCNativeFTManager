@@ -138,7 +138,7 @@ namespace NativeFTManager
 #if UNITY_EDITOR
         /// <summary>
         /// Editorアセンブリ側から差し込まれるOnValidateフック
-        /// （同一アバター内の重複コンポーネント排除に使用）
+        /// （同一アバター内の重複コンポーネントの警告に使用）
         /// </summary>
         internal static Action<NativeFTManagerComponent> EditorOnValidateHook;
 #endif

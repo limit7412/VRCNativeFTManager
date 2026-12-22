@@ -8,7 +8,7 @@ namespace NativeFTManager.UseCase
     /// <summary>
     /// アバター内のNativeFTManagerComponentの収集と選定
     ///
-    /// ビルドが採用するものと、エディタ上の重複排除が残すものを一致させるため、
+    /// ビルドが採用するものと、エディタ上の重複の警告が「使われる」と示すものを一致させるため、
     /// 選定の規則はここにだけ置く。
     /// </summary>
     internal static class ComponentSelection
@@ -45,7 +45,7 @@ namespace NativeFTManager.UseCase
         }
 
         /// <summary>
-        /// 選定から漏れたコンポーネントを返す（重複の自動排除で削除する対象）
+        /// 選定から漏れたコンポーネントを返す（ビルドで無視され、重複の警告の対象になる）
         /// </summary>
         public static NativeFTManagerComponent[] SelectDuplicateComponents(
             Transform avatarRoot,

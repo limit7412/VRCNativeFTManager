@@ -22,12 +22,15 @@ msgstr "Multiple Kx VRC NativeFT Manager components were found"
 msgid "warning.duplicate_component:description"
 msgstr "Only the settings on {0} are used and the others are ignored."
 
-# Duplicate component guard
+# Duplicate component warning
 msgid "guard.log.duplicate"
-msgstr "An avatar cannot have more than one Kx VRC NativeFT Manager. The duplicate component will be removed."
+msgstr "This avatar has more than one Kx VRC NativeFT Manager. Only the settings on \"{0}\" are used at build time and this component is ignored. Remove the ones you do not need."
 
-msgid "guard.dialog.duplicate_removed"
-msgstr "An avatar can only have one Kx VRC NativeFT Manager, so the duplicate component was removed."
+msgid "guard.inspector.duplicate_used"
+msgstr "This avatar has more than one Kx VRC NativeFT Manager. Only the settings on this component are used at build time and the others are ignored. Remove the ones you do not need."
+
+msgid "guard.inspector.duplicate_ignored"
+msgstr "This avatar has more than one Kx VRC NativeFT Manager. Only the settings on \"{0}\" are used at build time and this component is ignored. Remove the ones you do not need."
 
 # Inspector
 msgid "inspector.description"
