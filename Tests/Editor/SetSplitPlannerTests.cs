@@ -183,5 +183,50 @@ namespace NativeFTManager.Tests
             Assert.That(result.Sets.Select(set => set.Name), Has.Member("Expression"));
             Assert.That(result.CorrectionSources.Select(set => set.Name), Is.EqualTo(new[] { "KxNFTM/Lip" }));
         }
+
+        [Test]
+        public void Split_LinkedOnlySet_IsSplitButExcludedFromCorrectionSources()
+        {
+            var face = CreateSet("Face", (9, "eyeBlinkLeft"), (36, "jawOpen"));
+            var ears = CreateSet("Ears", (9, "EarDown"), (36, "EarTwitch"));
+
+            var result = SetSplitPlanner.Split(
+                new[] { face, ears }, new string[0], new string[0], group => 1f, new[] { "Ears" });
+
+            Assert.That(result.Created.Count, Is.EqualTo(4), "連動のみのSetもグループごとに分ける");
+            Assert.That(
+                result.Created.Where(split => split.LinkedOnly).Select(split => split.Data.GetBlendShapeName(9) ?? split.Data.GetBlendShapeName(36)),
+                Is.EquivalentTo(new[] { "EarDown", "EarTwitch" }));
+            Assert.That(
+                result.CorrectionSources,
+                Is.EquivalentTo(result.Created.Where(split => !split.LinkedOnly).Select(split => split.Data)),
+                "表情補正は連動のみのSetを読まない");
+        }
+
+        [Test]
+        public void Split_LinkedOnlySet_DefaultWeightIsOneOrZero()
+        {
+            var ears = CreateSet("Ears", (9, "EarDown"), (36, "EarTwitch"));
+
+            var result = SetSplitPlanner.Split(
+                new[] { ears },
+                new string[0],
+                new string[0],
+                group => group == FaceTrackingGroup.Lip ? 0.5f : 0f,
+                new[] { "Ears" });
+
+            Assert.That(result.Created.Single(split => split.Group == FaceTrackingGroup.Lip).Data.Weight, Is.EqualTo(1f));
+            Assert.That(result.Created.Single(split => split.Group == FaceTrackingGroup.EyeClosed).Data.Weight, Is.EqualTo(0f));
+        }
+
+        [Test]
+        public void GetWeight_FaceSet_KeepsLayerWeight()
+        {
+            var data = FaceTrackingSetData.CreateEmpty("KxNFTM/Lip", 1f);
+
+            Assert.That(new SplitSet(FaceTrackingGroup.Lip, data).GetWeight(0.5f), Is.EqualTo(0.5f));
+            Assert.That(new SplitSet(FaceTrackingGroup.Lip, data, true).GetWeight(0.5f), Is.EqualTo(1f));
+            Assert.That(new SplitSet(FaceTrackingGroup.Lip, data, true).GetWeight(0f), Is.EqualTo(0f));
+        }
     }
 }

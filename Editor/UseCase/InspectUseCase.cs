@@ -11,7 +11,9 @@ namespace NativeFTManager.UseCase
     /// インスペクタに出す状態と警告（仕様書6.4の1と2）
     ///
     /// ビルドと同じ判定をシーンのアバターに対して行う。
-    /// GeneratorのSetはビルド中にしか存在しないので、Setの有無はGeneratorの設定から見込む
+    /// GeneratorのSetはビルド中にしか存在しないので、Setの有無はGeneratorの設定から見込む。
+    /// MA Native Facial TrackingのコンポーネントがDescriptorへ足す分は、Modular Avatarと同じ規則で足した見込み
+    /// （FaceTrackingSnapshot）を読む。シーンのDescriptorだけを読むと、ビルド結果と食い違うためである
     /// </summary>
     internal static class InspectUseCase
     {
@@ -45,6 +47,15 @@ namespace NativeFTManager.UseCase
 
             /// <summary>Eye LookをFT向けに直す内容（W-21）。直す必要が無ければnull</summary>
             public EyeLookCorrection EyeLookCorrection;
+
+            /// <summary>MA Native Facial Trackingが足す分を含めた、Face Trackingの設定の見込み。アバターが無ければnull</summary>
+            public FaceTrackingSnapshot Snapshot;
+
+            /// <summary>
+            /// DescriptorとMA Native Facial TrackingにあるSetの扱い。インスペクタの一覧に出す。
+            /// ビルド中にしか無いSet（Generatorのものと、本製品が作るもの）は含まない
+            /// </summary>
+            public IReadOnlyList<SetTreatmentDecision> SetTreatments = new SetTreatmentDecision[0];
         }
 
         public static Report Inspect(NativeFTManagerComponent component)
@@ -66,14 +77,33 @@ namespace NativeFTManager.UseCase
             report.Diagnostics.AddRange(AvatarDiagnostics.Evaluate(facts));
 
             var descriptor = avatarRoot.GetComponent<VRCAvatarDescriptor>();
-            var sets = FaceTrackingDescriptorAccess.ReadSets(descriptor);
+            var snapshot = FaceTrackingSnapshot.Read(descriptor, MaNativeFtReader.Read(avatarRoot));
+            report.Snapshot = snapshot;
+            var sets = snapshot.Sets;
 
-            // ビルドと同じく、SetもGeneratorのコンポーネントも無ければメッシュのシェイプからSetを作れるか見る（仕様書5.1）。
+            // Setの扱いは、DescriptorとMA Native Facial TrackingにあるSetについて決める。
+            // この後で足す、本製品が作るSetは顔のSetなので、一覧には出さない
+            var meshes = snapshot.Meshes;
+            var faceShapes = meshes.GetFaceShapeNames();
+            var excluded = new HashSet<string>(component.excludedSetNames ?? new List<string>());
+            report.SetTreatments = SetTreatmentPlanner.Decide(
+                sets,
+                faceShapes,
+                meshes.GetOtherShapeNames(),
+                excluded,
+                component.faceSetNames,
+                component.linkedOnlySetNames);
+            var linkedOnly = SetTreatmentPlanner.GetLinkedOnlyNames(report.SetTreatments);
+
+            // ビルドと同じく、顔を動かすSetもGeneratorのコンポーネントも無ければメッシュのシェイプからSetを作れるか見る（仕様書5.1）。
             // ビルド中に他のツールが加えるシェイプは、ここでは読めない。
             // 「ARKitをUEに変換」はメッシュを作るのでここではなぞらない。変換しても割り当たるキーの数は変わらない
-            if (sets.Count == 0 && facts.Generator != GeneratorPresence.Present && component.autoSetShapeKeys)
+            bool hasFaceSet = faceShapes != null
+                ? SetTreatmentPlanner.HasFaceSet(sets, faceShapes)
+                : sets.Count > 0;
+            if (!hasFaceSet && facts.Generator != GeneratorPresence.Present && component.autoSetShapeKeys)
             {
-                var mapped = ShapeMappedSetReader.Read(descriptor);
+                var mapped = ShapeMappedSetReader.Read(meshes);
                 if (mapped != null)
                 {
                     sets.Add(mapped.Set);
@@ -81,9 +111,12 @@ namespace NativeFTManager.UseCase
             }
 
             // ビルドと同じ判定で、Eye LookがFTの目を使わない設定なら知らせる（W-21）。
-            // ビルド時は複製で直す（I-07）。インスペクタのボタンでシーンのDescriptorも直せる
+            // ビルド時は複製で直す（I-07）。インスペクタのボタンでシーンのDescriptorも直せる。
+            // MA Native Facial TrackingがEye Gazeを上書きするなら、その後の設定で判定する
             report.Descriptor = descriptor;
-            report.EyeLookCorrection = EyeLookSetup.Plan(FaceTrackingDescriptorAccess.ReadEyeLookSettings(descriptor), sets);
+            report.EyeLookCorrection = EyeLookSetup.Plan(
+                ReadEyeLookSettings(descriptor, snapshot.Ma),
+                sets.Where(set => set.Name == null || !linkedOnly.Contains(set.Name)));
             if (report.EyeLookCorrection != null)
             {
                 report.Diagnostics.Add(
@@ -108,7 +141,28 @@ namespace NativeFTManager.UseCase
                 report.Diagnostics.Insert(0, new Diagnostic(DiagnosticCodes.NoSets));
             }
 
-            Estimate(report, descriptor, sets, toggles, component, facts);
+            // GeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。ビルドでも同じ警告を出す
+            if (generatorWillWrite && snapshot.Ma.ClearBaseConfiguration)
+            {
+                report.Diagnostics.Add(new Diagnostic(DiagnosticCodes.GeneratorSetCleared));
+            }
+
+            if (snapshot.MeshCount > DiagnosticCodes.FaceTrackingMeshLimit)
+            {
+                report.Diagnostics.Add(new Diagnostic(
+                    DiagnosticCodes.FaceTrackingMeshLimitExceeded,
+                    snapshot.MeshCount,
+                    DiagnosticCodes.FaceTrackingMeshLimit));
+            }
+
+            if (snapshot.DuplicateSetNames.Count > 0)
+            {
+                report.Diagnostics.Add(new Diagnostic(
+                    DiagnosticCodes.DuplicateSetNames,
+                    string.Join(", ", snapshot.DuplicateSetNames)));
+            }
+
+            Estimate(report, descriptor, sets, toggles, component, facts, excluded, linkedOnly);
             report.EstimateExcludesGenerator = generatorWillWrite
                                                && sets.All(set => set.Name != GeneratorAccess.SetName);
 
@@ -124,8 +178,11 @@ namespace NativeFTManager.UseCase
             IReadOnlyList<FaceTrackingSetData> sets,
             ToggleSet toggles,
             NativeFTManagerComponent component,
-            AvatarFacts facts)
+            AvatarFacts facts,
+            ICollection<string> excluded,
+            ICollection<string> linkedOnly)
         {
+            var snapshot = report.Snapshot;
             var excludedRules = ComponentSettings.GetExcludedRules(component);
             var custom = ComponentSettings.GetCustomCorrections(component);
             report.CustomCorrections = custom;
@@ -134,16 +191,17 @@ namespace NativeFTManager.UseCase
                 CorrectionPlanner.GetPossibleGates(toggles, excludedRules, custom.Rules),
                 component.enableTrackingReapply);
 
-            var referenced = FaceTrackingDescriptorAccess.GetSetNamesReferencedByBehaviors(descriptor);
+            var referenced = new HashSet<string>(snapshot.SetNamesReferencedByBehaviors);
             referenced.UnionWith(FaceTrackingStateBehaviorWriter.CollectReferencedSetNames(
                 FaceTrackingDescriptorAccess.GetAnimatorControllers(descriptor)));
             var split = SetSplitPlanner.Split(
                 sets,
-                new HashSet<string>(component.excludedSetNames ?? new List<string>()),
+                excluded,
                 referenced,
-                group => plan.DefaultWeights[group]);
+                group => plan.DefaultWeights[group],
+                linkedOnly);
 
-            var existing = FaceTrackingDescriptorAccess.ReadExistingBehaviors(descriptor);
+            var existing = snapshot.Behaviors;
             int existingInstructions = existing
                 .Where(behavior => behavior.CustomExpression != null)
                 .Select(behavior => CustomExpression.Analyze(behavior.CustomExpression))
@@ -158,7 +216,7 @@ namespace NativeFTManager.UseCase
                 FaceTrackingDescriptorAccess.ReadLipSyncVisemeShapes(descriptor),
                 split.Sets,
                 custom.Rules,
-                FaceTrackingDescriptorAccess.ReadFaceTrackingShapeNames(descriptor));
+                snapshot.Meshes.GetKnownShapeNames());
             report.Estimate = BuildEstimate.Calculate(
                 split.Sets,
                 split.Created.Count,
@@ -166,7 +224,7 @@ namespace NativeFTManager.UseCase
                 existing,
                 toggles,
                 plan,
-                FaceTrackingDescriptorAccess.GetRendererCounter(descriptor),
+                snapshot.Meshes.GetRendererCounter(),
                 facts.OtherSyncedBits);
             report.Estimate.FxLayerCount += CountSuppressionLayers(component, facts);
 
@@ -187,6 +245,22 @@ namespace NativeFTManager.UseCase
                     existingInstructions,
                     CustomExpression.AvatarInstructionLimit));
             }
+        }
+
+        /// <summary>
+        /// DescriptorのEye Lookの設定に、MA Native Facial TrackingのEye Gazeの上書きを重ねたもの。
+        /// Modular Avatarは上書きするとき、Eye Lookも有効にする
+        /// </summary>
+        private static EyeLookSettings ReadEyeLookSettings(VRCAvatarDescriptor descriptor, MaNativeFtSettings ma)
+        {
+            var settings = FaceTrackingDescriptorAccess.ReadEyeLookSettings(descriptor);
+            if (settings != null && ma.EyeGaze.HasValue)
+            {
+                settings.Enabled = true;
+                settings.GazeMode = ma.EyeGaze.Value;
+            }
+
+            return settings;
         }
 
         /// <summary>

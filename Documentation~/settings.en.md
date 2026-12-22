@@ -7,13 +7,14 @@ This page describes the items in the inspector of Kx NativeFT Manager, in the or
 ## Status and warnings
 
 The top of the inspector shows the number of Blendshapes Sets on the Descriptor and the number of assigned keys, the state of Use All Tracking Keys, and whether Kx VRC ARKit BlendShape Generator is present and its Set output is enabled.
+When the avatar has Modular Avatar's MA Native Facial Tracking, the number of components and the number of Sets, Parameter Behaviors and meshes they add to the Descriptor at build time are shown too. The Set and key counts, the estimate and the warnings are calculated from the Descriptor as it will be after those are added (Modular Avatar 1.20.0 or later).
 Below that, errors, warnings and notices about the settings or the avatar appear with numbers starting with `KxNFTM-`. Each message states the cause and what to do, and the same messages appear in the NDMF console at build time.
 
 ## Auto-set Shape Keys
 
 | Item | Default | Meaning |
 | --- | --- | --- |
-| Auto-set Shape Keys | On | Assigns the shape keys to a Blendshapes Set automatically at build time. When the avatar has a Kx VRC ARKit BlendShape Generator component, its Set output is enabled during the build only (the Generator's settings in the scene are not changed). Otherwise, only when the Descriptor has no Set, a Set is built from the ARKit- or UE-named shapes of the face mesh with this package's mapping table. This works without the Generator in the project |
+| Auto-set Shape Keys | On | Assigns the shape keys to a Blendshapes Set automatically at build time. When the avatar has a Kx VRC ARKit BlendShape Generator component, its Set output is enabled during the build only (the Generator's settings in the scene are not changed). Otherwise, only when the Descriptor has no Set that assigns a shape of the face mesh, a Set is built from the ARKit- or UE-named shapes of the face mesh with this package's mapping table. A Set that only assigns non-face shapes, such as ears, does not prevent this. This works without the Generator in the project |
 | Convert ARKit to UE | On | When the avatar has no Generator component, adds Unified Expressions shape keys converted from the ARKit shape keys of the face mesh during the build only, before the Set is built. Keys that UE splits into left/right or upper/lower, such as browInnerUp, cheekPuff, mouthPress, mouthFunnel and mouthLeft/Right, then move separately. The original mesh is not changed. When the avatar has a Generator component, the output naming of the Generator is switched from ARKit to Both during the build only, so that the Generator makes the UE shape keys and the Set (the Generator settings in the scene are not changed, and an output naming other than ARKit is used as it is). Grayed out when Auto-set Shape Keys is off, and when the Generator on the avatar is an old version that cannot switch its output naming. When the avatar has no Generator component, the conversion is done inside this package and the Generator is not needed |
 | Also Generate UE-only Shape Keys | Off | A sub-setting of Convert ARKit to UE. Also adds the Unified Expressions shape keys that have no ARKit counterpart, such as CheekSuck, JawBackward and the tongue movements, to the face mesh during the build only, before the Set is built. Keys that can be made from existing shape keys, such as the pupil size, are made from them, and JawBackward, LipSuckCorner, MouthUpperDeepen and MouthTightener are made by moving the vertices around the mouth. Keys without a source shape key are not made. The original mesh is not changed. When the avatar has a Generator component, the Generator's own "Also Generate UE-Only Blend Shapes" setting is turned on during the build only, so that the Generator makes them (the Generator settings in the scene are not changed, and a setting already on in the Generator is used as it is). The added shape keys enter the Set, so the correction rules that write to them are generated as well. Grayed out when Convert ARKit to UE is off or grayed out, and when the Generator is not installed or is a version that cannot generate the UE-only shape keys |
 
@@ -161,6 +162,8 @@ These values are written to the Descriptor of the build copy. The avatar in the 
 | Viseme Dampen | DoNotChange | The Viseme Dampen mode of the Descriptor. DoNotChange keeps the Descriptor's value. None, DampenTracking and DampenVisemes write the Descriptor's mode of the same name |
 | Amount | 0.5 | The amount written together with Viseme Dampen (0 to 1). Shown only for DampenTracking and DampenVisemes |
 
+MA Native Facial Tracking can set Viseme Dampen as well. This package writes after Modular Avatar, so when both set it, the build uses the value set here. The inspector shows the Modular Avatar value under the field, as a warning when the two differ. To use the Modular Avatar value, set this field to DoNotChange.
+
 When Eye Look on the Descriptor is set up not to use eye face tracking (Eye Gaze Mode is Bone Rotation without eye bones, Eyelids Type is Blendshapes, and so on), it is set up for face tracking during the build as long as the Sets have eye keys (KxNFTM-I-07). The button under the inspector warning (KxNFTM-W-21) writes the same values to the Descriptor in the scene. The values written are listed in [What happens at build time](build.en.md).
 
 ### Eye Look range
@@ -241,4 +244,25 @@ Items in the foldout that usually need no change.
 | Item | Default | Meaning |
 | --- | --- | --- |
 | Lerp Speed | 8 | How fast the Set weight follows a toggle (0 to 20). 0 switches instantly |
+| Set Treatment | Auto | The list of Sets on the Descriptor and on MA Native Facial Tracking. Choose Auto, Face Set, Linked Only or Do Not Split for each Set. The choice is stored by name in the three lists below |
 | Sets not to split | Empty | Blendshapes Sets named here are kept as they are instead of being split into groups. They are not switched by the toggles and are not targets of the corrections |
+| Sets Treated as Face Sets | Empty | Sets named here are treated as face Sets regardless of the automatic decision |
+| Linked-Only Sets | Empty | Sets named here are treated as linked-only regardless of the automatic decision |
+
+### Set treatment
+
+This package treats a Set in one of three ways.
+
+| Treatment | Split and toggled | Sensitivity multiplier | Expression corrections |
+| --- | --- | --- | --- |
+| Face Set | Yes | Applied | Applied |
+| Linked Only | Yes | Not applied | Not applied |
+| Do Not Split | No | Not applied | Not applied |
+
+Linked Only is for Sets that drive non-face shapes, such as ears or a tail, with tracking keys. They stop together with the face when a toggle in the Expressions Menu is turned off, but the blink averaging (Eye Sync) and the sensitivity multiplier are not applied to the ear shapes.
+
+With Auto, the treatment is decided from the shapes the Set assigns. A Set is Linked Only when none of its shapes exist on the face mesh and at least one exists on another Face Tracking Mesh. Otherwise it is a Face Set. The face mesh is any Face Tracking Mesh that has a shape of the mapping table (ARKit or UE names), plus the lip sync mesh when visemes are driven by shapes.
+
+A Set that drives ear shapes on the same mesh as the face is decided as a Face Set. Choose Linked Only for it in the list. When a name is in more than one list, Do Not Split wins, then Face Set, then Linked Only.
+
+The list shows the Sets on the scene's Descriptor and on MA Native Facial Tracking. Sets that other tools add during the build are not listed, so write their names directly into the lists below to change their treatment.

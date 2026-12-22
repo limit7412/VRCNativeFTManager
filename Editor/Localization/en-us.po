@@ -972,3 +972,69 @@ msgstr "[KxNFTM-I-08] Eye Look range was not written"
 
 msgid "diag.I-08:description"
 msgstr "Override Eye Look Range is enabled, but Eye Look on the Avatar Descriptor is disabled, so the angles are not written. Eye Look is not enabled just for this override. Enable Eye Look on the Avatar Descriptor to use the override."
+
+msgid "inspector.status.ma_native_ft"
+msgstr "MA Native Facial Tracking"
+
+msgid "inspector.status.ma_native_ft_value"
+msgstr "{0} (Sets: {1}, Parameter Behaviors: {2}, meshes: {3})"
+
+msgid "inspector.status.ma_native_ft_value_clear"
+msgstr "{0} (Sets: {1}, Parameter Behaviors: {2}, meshes: {3}), clears the base avatar configuration"
+
+msgid "inspector.viseme_dampen.ma_conflict"
+msgstr "MA Native Facial Tracking ({0}) sets Viseme Dampen to \"{1}\". This component writes after Modular Avatar, so the build uses the value set here. To use the Modular Avatar value, set this field to DoNotChange."
+
+msgid "inspector.viseme_dampen.ma_kept"
+msgstr "The build uses \"{1}\" from MA Native Facial Tracking ({0})."
+
+msgid "inspector.viseme_dampen.ma_same"
+msgstr "Same value as \"{1}\" from MA Native Facial Tracking ({0})."
+
+msgid "inspector.set_treatments"
+msgstr "Set Treatment"
+
+msgid "inspector.set_treatments.none"
+msgstr "There are no Sets on the Avatar Descriptor or MA Native Facial Tracking"
+
+msgid "inspector.set_treatments.auto"
+msgstr "Auto ({0})"
+
+msgid "inspector.set_treatments.face"
+msgstr "Face Set"
+
+msgid "inspector.set_treatments.linked_only"
+msgstr "Linked Only"
+
+msgid "inspector.set_treatments.kept"
+msgstr "Do Not Split"
+
+msgid "inspector.face_set_names"
+msgstr "Sets Treated as Face Sets"
+
+msgid "inspector.face_set_names.tooltip"
+msgstr "Blendshapes Sets named here are treated as face Sets even when none of their shapes exist on the face mesh, so the sensitivity multiplier and expression corrections apply to them"
+
+msgid "inspector.linked_only_set_names"
+msgstr "Linked-Only Sets"
+
+msgid "inspector.linked_only_set_names.tooltip"
+msgstr "Blendshapes Sets named here follow the toggles, but the sensitivity multiplier and expression corrections do not apply to them. Use this for Sets that drive non-face shapes such as ears or a tail"
+
+msgid "diag.W-24"
+msgstr "[KxNFTM-W-24] The Generator Set was cleared by MA Native Facial Tracking"
+
+msgid "diag.W-24:description"
+msgstr "\"Clear base avatar configuration\" is enabled on MA Native Facial Tracking, so the Blendshapes Set written by ARKit BlendShape Generator was removed. To use the Generator Set, disable that option on MA Native Facial Tracking."
+
+msgid "diag.W-25"
+msgstr "[KxNFTM-W-25] Face Tracking Meshes exceed the limit"
+
+msgid "diag.W-25:description"
+msgstr "The Avatar Descriptor and MA Native Facial Tracking have {0} Face Tracking Meshes in total, which exceeds the limit of {1}. Reduce the number of meshes."
+
+msgid "diag.W-26"
+msgstr "[KxNFTM-W-26] Duplicate Blendshapes Set names"
+
+msgid "diag.W-26:description"
+msgstr "The Avatar Descriptor and MA Native Facial Tracking have Blendshapes Sets with the same name: {0}. Modular Avatar reports this as an error at build time. Rename one of them."

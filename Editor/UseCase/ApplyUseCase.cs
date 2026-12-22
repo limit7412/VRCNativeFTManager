@@ -65,7 +65,13 @@ namespace NativeFTManager.UseCase
             if (state.GeneratorSetExpected && state.GeneratorSetName != null)
             {
                 var generatorSet = sets.FirstOrDefault(set => set.Name == state.GeneratorSetName);
-                if (AvatarDiagnostics.IsGeneratorSetSparse(generatorSet))
+                if (generatorSet == null && state.MaClearsBaseConfiguration)
+                {
+                    // GeneratorはModular Avatarより前にSetを書くので、「元のアバター設定をクリア」で消える。
+                    // 割り当てが少ないのとは原因も対処も違うので、別の警告にする
+                    DiagnosticReporter.Report(new Diagnostic(DiagnosticCodes.GeneratorSetCleared), primary);
+                }
+                else if (AvatarDiagnostics.IsGeneratorSetSparse(generatorSet))
                 {
                     DiagnosticReporter.Report(
                         new Diagnostic(
@@ -75,9 +81,16 @@ namespace NativeFTManager.UseCase
                 }
             }
 
-            if (sets.Count == 0 && !state.GeneratorPresent && primary.autoSetShapeKeys)
+            // 顔を動かすSetがあるかは、Setの数ではなく中身で見る。MA Native Facial Trackingが耳などのSetだけを足したアバターでは、
+            // Setは1つ以上あるが、顔のシェイプを割り当てたSetは無い
+            var faceShapes = FaceTrackingMeshSet.FromDescriptor(descriptor).GetFaceShapeNames();
+            bool hasFaceSet = faceShapes != null
+                ? SetTreatmentPlanner.HasFaceSet(sets, faceShapes)
+                : sets.Count > 0;
+
+            if (!hasFaceSet && !state.GeneratorPresent && primary.autoSetShapeKeys)
             {
-                // Setが1つも無く、Generatorのコンポーネントも無いときは、本製品の対応表でメッシュのシェイプからSetを作る。
+                // 顔を動かすSetが無く、Generatorのコンポーネントも無いときは、本製品の対応表でメッシュのシェイプからSetを作る。
                 // MAのマージとGeneratorの後なので、ビルド中に加わったシェイプも読む。
                 // 「ARKitをUEに変換」がオンなら、先にARKit名のシェイプキーからUE名のシェイプキーを書き足す。
                 // 対応表はUE名を優先するので、左右や上下に分かれるキーにはそれぞれ別のシェイプが入る
@@ -108,16 +121,32 @@ namespace NativeFTManager.UseCase
                 return;
             }
 
-            CorrectEyeLook(descriptor, sets, primary);
+            // Setの扱いを決める。Setを作るときにメッシュが差し替わることがあるので、メッシュは読み直す
+            var meshes = FaceTrackingMeshSet.FromDescriptor(descriptor);
+            var excluded = new HashSet<string>(primary.excludedSetNames ?? new List<string>());
+            var treatments = SetTreatmentPlanner.Decide(
+                sets,
+                meshes.GetFaceShapeNames(),
+                meshes.GetOtherShapeNames(),
+                excluded,
+                primary.faceSetNames,
+                primary.linkedOnlySetNames);
+            var linkedOnly = SetTreatmentPlanner.GetLinkedOnlyNames(treatments);
+
+            // 連動のみのSetは顔以外のシェイプを動かすので、EyeLookやEyeClosedのキーを持っていても、Eye Lookを直す理由にしない
+            CorrectEyeLook(
+                descriptor,
+                sets.Where(set => set.Name == null || !linkedOnly.Contains(set.Name)),
+                primary);
             OverrideEyeLookRange(descriptor, primary);
 
-            var excluded = new HashSet<string>(primary.excludedSetNames ?? new List<string>());
             // 既存のState Behaviorが名前で指すSetも分割しない。分割すると元の名前が消え、その制御が効かなくなる。
             // 本製品のBehaviorはこの後で付けるので、ここで見つかるのは利用者が置いたものだけである
             var referenced = FaceTrackingDescriptorAccess.GetSetNamesReferencedByBehaviors(descriptor);
             referenced.UnionWith(FaceTrackingStateBehaviorWriter.CollectReferencedSetNames(
                 FaceTrackingDescriptorAccess.GetAnimatorControllers(descriptor)));
-            var result = SetSplitPlanner.Split(sets, excluded, referenced, group => plan.DefaultWeights[group]);
+            var result = SetSplitPlanner.Split(
+                sets, excluded, referenced, group => plan.DefaultWeights[group], linkedOnly);
 
             foreach (var kept in result.Kept.Where(kept => kept.Reason == SetKeepReason.ReferencedByBehavior))
             {
@@ -130,7 +159,7 @@ namespace NativeFTManager.UseCase
             // その場合はEyeと同じ条件で切り替えるので、既定の重みもEyeにそろえる
             foreach (var split in result.Created.Where(split => corrections.GetLayerGroup(split.Group) != split.Group))
             {
-                split.Data.Weight = plan.DefaultWeights[corrections.GetLayerGroup(split.Group)];
+                split.Data.Weight = split.GetWeight(plan.DefaultWeights[corrections.GetLayerGroup(split.Group)]);
             }
             // 感度の倍率は、補正の計画（Eye SyncのApplyToBlendshapeが元の倍率を読む）の後で上げる（仕様書5.6）
             toggles.Sensitivity.ScaleMultipliers(result.Created, corrections.GetLayerGroup);
@@ -302,6 +331,9 @@ namespace NativeFTManager.UseCase
                 return;
             }
 
+            // 連動のみのSetには、感度の段階の重みではなく1を書く。ゲートのSetは分割で作ったSetではないので、レイヤーの重みのままになる
+            var splitByName = result.Created.ToDictionary(split => split.Data.Name);
+
             bool reportedUnavailable = false;
             foreach (var layer in plan.Layers)
             {
@@ -314,7 +346,12 @@ namespace NativeFTManager.UseCase
                     .ToArray();
 
                 var outcome = ToggleBehaviorAttacher.Attach(
-                    fx, layer, setNames, primary.lerpSpeed, asset => context.AssetSaver.SaveAsset(asset));
+                    fx,
+                    layer,
+                    setNames,
+                    primary.lerpSpeed,
+                    asset => context.AssetSaver.SaveAsset(asset),
+                    (setName, weight) => splitByName.TryGetValue(setName, out var split) ? split.GetWeight(weight) : weight);
 
                 if (outcome == ToggleBehaviorAttacher.Outcome.BehaviorUnavailable && !reportedUnavailable)
                 {
