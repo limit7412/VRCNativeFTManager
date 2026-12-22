@@ -287,10 +287,16 @@ msgid "diag.E-03:description"
 msgstr "The Avatar Descriptor has no Blendshapes Set, so face tracking does nothing. With Auto-set Shape Keys on, this tool uses the Set written by the Kx VRC ARKit BlendShape Generator component when the avatar has one, and otherwise builds a Set from the shapes of the Face Tracking Meshes (or the lip sync mesh when that list is empty) with the mapping table of the Generator in the project (0.2.3 or later). If it is off, turn it on. If this still appears with it on, no shape could be assigned, so create a Set with the Descriptor's auto fill or by hand."
 
 msgid "diag.W-27"
-msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templates is still on the avatar"
+msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templates (VRCFT OSC version) is still on the avatar"
 
 msgid "diag.W-27:description"
-msgstr "Using it together with native face tracking on the same avatar is not recommended (found: {0}). On an avatar with Use All Tracking Keys, Jerry's does not run and only its synced bits remain, and MA_EyeRotation may stop the native eye gaze through a saved EyeTrackingActive. This package does not remove Jerry's, so remove it from the avatar if you do not need it."
+msgstr "Using it together with native face tracking on the same avatar is not recommended (found: {0}). On an avatar with Use All Tracking Keys, Jerry's does not run and only its synced bits remain, and Jerry's EyeRotation may stop the native eye gaze through a saved EyeTrackingActive. This package does not remove Jerry's, so remove it from the avatar if you do not need it."
+
+msgid "diag.W-28"
+msgstr "[KxNFTM-W-28] The native face tracking version of Jerry's Face Tracking Templates is on the avatar"
+
+msgid "diag.W-28:description"
+msgstr "Using it together with this package on the same avatar is not recommended (found: {0}). Jerry's 8.0 adds its Blendshapes Sets and Parameter Behaviors to the Descriptor through VRCFury, after this package has run. The toggles, sensitivity and corrections of this package do not apply to those Sets, and both Jerry's and this package end up driving the same shape keys. VRCFury also rewrites the Eye Look settings afterwards. This package does not remove Jerry's, so remove one of the two from the avatar."
 
 msgid "diag.E-05"
 msgstr "[KxNFTM-E-05] Toggle State Behavior not found"

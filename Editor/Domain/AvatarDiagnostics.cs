@@ -60,7 +60,11 @@ namespace NativeFTManager.Domain
         /// どれも無いときに真。W-20と、インスペクタの「MMDのシェイプキーからシェイプキーを作る」ボタンを出す条件に使う
         /// </summary>
         public bool GeneratorNeeded;
+        /// <summary>Jerry'sの従来版（VRCFTのOSCで動く版）が載っている根拠。無ければ空</summary>
         public IReadOnlyList<string> JerrysEvidence = new string[0];
+
+        /// <summary>Jerry'sの8.0系（ネイティブFace Tracking版）が載っている根拠。無ければ空</summary>
+        public IReadOnlyList<string> JerrysNativeEvidence = new string[0];
         public bool HasJsTBridge;
 
         /// <summary>アバターにFaceEmoがあるか（Merge AnimatorのコントローラがCN_FORCE_BYPASS_ENABLEを宣言している）</summary>
@@ -103,6 +107,13 @@ namespace NativeFTManager.Domain
             if (facts.JerrysEvidence != null && facts.JerrysEvidence.Count > 0)
             {
                 diagnostics.Add(new Diagnostic(DiagnosticCodes.JerrysDetected, string.Join(", ", facts.JerrysEvidence)));
+            }
+
+            if (facts.JerrysNativeEvidence != null && facts.JerrysNativeEvidence.Count > 0)
+            {
+                diagnostics.Add(new Diagnostic(
+                    DiagnosticCodes.JerrysNativeDetected,
+                    string.Join(", ", facts.JerrysNativeEvidence)));
             }
 
             if (facts.HasJsTBridge)

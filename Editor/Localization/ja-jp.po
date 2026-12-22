@@ -287,10 +287,16 @@ msgid "diag.E-03:description"
 msgstr "DescriptorにBlendshapes Setが1つも無いため、フェイストラッキングは動きません。「シェイプキーを自動でセット」がオンなら、アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあればその書くSetを使い、無ければプロジェクトのGenerator（0.2.3以降）の対応表でFace Tracking Meshes（空ならリップシンクのメッシュ）のシェイプからSetを作ります。オフにしているならオンにしてください。オンでもこの表示が出るときは割り当てられるシェイプが無いので、Descriptorのオートフィルか手入力でSetを作ってください。"
 
 msgid "diag.W-27"
-msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templatesが残っています"
+msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templates（VRCFTのOSC版）が残っています"
 
 msgid "diag.W-27:description"
-msgstr "ネイティブフェイストラッキングと同じアバターでの併用は勧めません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでMA_EyeRotationがネイティブの視線を止めることもあります。本製品はJerry'sを取り除かないので、不要ならアバターから外してください。"
+msgstr "ネイティブフェイストラッキングと同じアバターでの併用は勧めません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでJerry'sのEyeRotationがネイティブの視線を止めることもあります。本製品はJerry'sを取り除かないので、不要ならアバターから外してください。"
+
+msgid "diag.W-28"
+msgstr "[KxNFTM-W-28] Jerry's Face Tracking Templatesのネイティブフェイストラッキング版があります"
+
+msgid "diag.W-28:description"
+msgstr "本製品と同じアバターでの併用は勧めません（検出: {0}）。Jerry'sの8.0系はVRCFuryを通して、本製品の処理の後にBlendshapes SetとParameter BehaviorsをDescriptorへ足します。後から加わるSetには本製品のトグル、感度、表情補正が掛からず、同じシェイプキーをJerry'sと本製品の両方が動かす設定になります。Eye Lookの設定もVRCFuryが後から書き換えます。本製品はJerry'sを取り除かないので、どちらか一方をアバターから外してください。"
 
 msgid "diag.E-05"
 msgstr "[KxNFTM-E-05] トグルのState Behaviorが見つかりません"

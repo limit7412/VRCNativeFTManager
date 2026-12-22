@@ -146,6 +146,28 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void Evaluate_JerrysLegacyAndNative_AreReportedSeparately()
+        {
+            var facts = CleanFacts();
+            facts.JerrysNativeEvidence = new[] { "VF_FT_UE" };
+            Assert.That(Codes(facts), Is.EqualTo(new[] { DiagnosticCodes.JerrysNativeDetected }));
+
+            // Deprecatedへ移った従来版と8.0系の両方が載っていれば、両方を知らせる
+            facts.JerrysEvidence = new[] { "MA_UE_VRCFT - Deprecated" };
+            Assert.That(
+                Codes(facts),
+                Is.EqualTo(new[] { DiagnosticCodes.JerrysDetected, DiagnosticCodes.JerrysNativeDetected }));
+        }
+
+        [Test]
+        public void JerrysNativeDetected_IsWarning_NotError()
+        {
+            Assert.That(
+                DiagnosticCodes.GetSeverity(DiagnosticCodes.JerrysNativeDetected),
+                Is.EqualTo(DiagnosticSeverity.Warning));
+        }
+
+        [Test]
         public void JerrysDetected_IsWarning_NotError()
         {
             // Jerry'sを外すかどうかは利用者が決めるので、エラーにはしない
@@ -233,6 +255,85 @@ namespace NativeFTManager.Tests
                 new[] { "Body", "MA_UE_VRCFT", "MA_EyeRotation" });
 
             Assert.That(evidence, Is.EqualTo(new[] { "FT/v2/EyeLeftX", "MA_UE_VRCFT", "MA_EyeRotation" }));
+        }
+
+        [Test]
+        public void Detect_FindsDeprecatedAndVrcFuryPrefabObjects()
+        {
+            // 8.0系でDeprecatedへ移ったプレハブは名前に接尾辞が付く。VRCFury版と8.0系のプレハブは別に扱う
+            var evidence = JerrysDetection.Detect(
+                new string[0][],
+                new string[0],
+                new[]
+                {
+                    "MA_UE_VRCFT - Deprecated",
+                    "MA_SRanipal_VRCFT",
+                    "VF_ARKit_VRCFT  - Deprecated",
+                    "VF_EyeRotation",
+                    "VF_FT_UE",
+                    "VF_FT_EyeRotation",
+                });
+
+            Assert.That(
+                evidence,
+                Is.EqualTo(new[]
+                {
+                    "MA_UE_VRCFT - Deprecated",
+                    "MA_SRanipal_VRCFT",
+                    "VF_ARKit_VRCFT  - Deprecated",
+                    "VF_EyeRotation",
+                }));
+        }
+
+        [Test]
+        public void DetectNative_FindsNativePrefabObjects()
+        {
+            var evidence = JerrysDetection.DetectNative(
+                new string[0][],
+                new[] { "Body", "VF_FT_UE_TongueSteps", "VF_FT_ARKit", "VF_FT_SRanipal", "VF_FT_EyeRotation" });
+
+            Assert.That(
+                evidence,
+                Is.EqualTo(new[] { "VF_FT_UE_TongueSteps", "VF_FT_ARKit", "VF_FT_SRanipal", "VF_FT_EyeRotation" }));
+        }
+
+        [Test]
+        public void DetectNative_FindsNativeControllerParameters()
+        {
+            // 8.0系のFX_FT_Statesが宣言する組
+            var evidence = JerrysDetection.DetectNative(
+                new[]
+                {
+                    new[]
+                    {
+                        "UserEyeTracking", "UserFaceTracking", "FaceTrackingEmulation", "FaceTrackingLimits",
+                        "FacialExpressionsDisabled",
+                    },
+                },
+                new string[0]);
+
+            Assert.That(evidence, Is.EqualTo(new[] { "UserFaceTracking" }));
+        }
+
+        [Test]
+        public void DetectNative_IgnoresLegacy()
+        {
+            var evidence = JerrysDetection.DetectNative(
+                new[] { new[] { "FacialExpressionsDisabled", "EyeTrackingActive", "FaceTrackingLimits" } },
+                new[] { "MA_UE_VRCFT", "VF_UE_VRCFT", "VF_EyeRotation", "UserFaceTracking" });
+
+            Assert.That(evidence, Is.Empty);
+        }
+
+        [Test]
+        public void Detect_IgnoresNativeControllerParameters()
+        {
+            var evidence = JerrysDetection.Detect(
+                new[] { new[] { "UserFaceTracking", "FacialExpressionsDisabled" } },
+                new string[0],
+                new string[0]);
+
+            Assert.That(evidence, Is.Empty);
         }
 
         [Test]
