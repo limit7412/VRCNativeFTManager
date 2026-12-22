@@ -1025,7 +1025,7 @@ msgid "diag.W-24"
 msgstr "[KxNFTM-W-24] GeneratorのSetがMA Native Facial Trackingで消されました"
 
 msgid "diag.W-24:description"
-msgstr "MA Native Facial Trackingの「元のアバター設定をクリア」がオンのため、ARKit BlendShape Generatorが書いたBlendshapes Setが消えました。GeneratorのSetを使うなら、MA Native Facial Trackingのその設定をオフにしてください。"
+msgstr "MA Native Facial Trackingの「元のアバター設定をクリア」がオンのため、ARKit BlendShape Generatorが書いたBlendshapes Setが消えました。GeneratorのSetを使うなら、ARKit BlendShape Generatorを新しい版へ更新するか、MA Native Facial Trackingのその設定をオフにしてください。"
 
 msgid "diag.W-25"
 msgstr "[KxNFTM-W-25] Face Tracking Meshesが上限を超えます"

@@ -146,7 +146,7 @@ namespace NativeFTManager.Domain
 
         /// <summary>
         /// MA Native Facial Trackingの「元のアバター設定をクリア」で、GeneratorがDescriptorへ書いたSetが消えた。
-        /// GeneratorはModular Avatarより前にSetを書くためである
+        /// Setの書き込みをModular Avatarの後で行わない古い版のGeneratorは、Modular Avatarより前にSetを書くためである
         /// </summary>
         public const string GeneratorSetCleared = "W-24";
 

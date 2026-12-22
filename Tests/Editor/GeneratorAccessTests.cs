@@ -129,6 +129,17 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void WritesSetAfterModularAvatar_MatchesTheSetWritePass()
+        {
+            // Setの書き込みをModular Avatarの後で行う版のGeneratorだけが、書き込みのパスの型を持つ
+            bool hasPass = FindType(GeneratorAccess.SetWritePassTypeName) != null;
+
+            Assert.That(
+                GeneratorAccess.WritesSetAfterModularAvatar,
+                Is.EqualTo(GeneratorAccess.IsInstalled && hasPass));
+        }
+
+        [Test]
         public void CanAttachToChild_MatchesTheResolverMethod()
         {
             var resolver = FindType(GeneratorAccess.RendererResolverTypeName);
@@ -244,6 +255,7 @@ namespace NativeFTManager.Tests
                 Assert.That(GeneratorAccess.CanEnableUnifiedExpressionsOnlyGeneration, Is.False);
                 Assert.That(GeneratorAccess.EnableUnifiedExpressionsOnlyGeneration(root), Is.False);
                 Assert.That(GeneratorAccess.CanAttachToChild, Is.False);
+                Assert.That(GeneratorAccess.WritesSetAfterModularAvatar, Is.False);
                 Assert.That(GeneratorAccess.Attach(root, "Attach"), Is.Null);
             }
             finally
