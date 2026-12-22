@@ -2,10 +2,10 @@
 
 日本語: [jerrys.md](jerrys.md)
 
-## Jerry's cannot be on the same avatar
+## Using Jerry's on the same avatar is not recommended
 
-Jerry's Face Tracking Templates cannot be on the same avatar as this package. If it is still there, the inspector and the build report an error (KxNFTM-E-04).
-This package does not remove Jerry's for you, so remove its prefab before uploading. To keep both a Jerry's version and a native version, upload them as separate avatars.
+Using Jerry's Face Tracking Templates on the same avatar as this package is not recommended. On an avatar with Use All Tracking Keys, Jerry's does not run and only its synced bits remain. If it is still there, the inspector and the build show a warning (KxNFTM-W-27).
+This package does not remove Jerry's for you, so remove its prefab before uploading if you do not need it. To keep both a Jerry's version and a native version, upload them as separate avatars.
 
 ## Differences
 

@@ -5,7 +5,7 @@ using System.Linq;
 namespace NativeFTManager.Domain
 {
     /// <summary>
-    /// アバターにJerry's Face Tracking Templatesが残っているかの判定（仕様書5.8、E-04）
+    /// アバターにJerry's Face Tracking Templatesが残っているかの判定（仕様書5.8、W-27）
     ///
     /// Jerry'sの型は参照せず、載っているものの名前で判定する。
     /// Use All Tracking Keysのアバターでは、VRCFTが従来のパラメーターを送らないのでJerry'sは止まり、

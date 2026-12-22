@@ -286,11 +286,11 @@ msgstr "[KxNFTM-E-03] Blendshapes Setがありません"
 msgid "diag.E-03:description"
 msgstr "DescriptorにBlendshapes Setが1つも無いため、フェイストラッキングは動きません。「シェイプキーを自動でセット」がオンなら、アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあればその書くSetを使い、無ければプロジェクトのGenerator（0.2.3以降）の対応表でFace Tracking Meshes（空ならリップシンクのメッシュ）のシェイプからSetを作ります。オフにしているならオンにしてください。オンでもこの表示が出るときは割り当てられるシェイプが無いので、Descriptorのオートフィルか手入力でSetを作ってください。"
 
-msgid "diag.E-04"
-msgstr "[KxNFTM-E-04] Jerry's Face Tracking Templatesが残っています"
+msgid "diag.W-27"
+msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templatesが残っています"
 
-msgid "diag.E-04:description"
-msgstr "ネイティブフェイストラッキングとは同じアバターで共存できません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでMA_EyeRotationがネイティブの視線を止めることもあります。Jerry'sをアバターから外してください。"
+msgid "diag.W-27:description"
+msgstr "ネイティブフェイストラッキングと同じアバターでの併用は勧めません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでMA_EyeRotationがネイティブの視線を止めることもあります。本製品はJerry'sを取り除かないので、不要ならアバターから外してください。"
 
 msgid "diag.E-05"
 msgstr "[KxNFTM-E-05] トグルのState Behaviorが見つかりません"

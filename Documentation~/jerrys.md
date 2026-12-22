@@ -2,10 +2,10 @@
 
 English: [jerrys.en.md](jerrys.en.md)
 
-## Jerry'sと同じアバターに置けない
+## Jerry'sと同じアバターでの併用は勧めない
 
-Jerry's Face Tracking Templatesは、本製品と同じアバターに置けません。残っているとインスペクタとビルドでエラー（KxNFTM-E-04）が出ます。
-本製品はJerry'sを取り除かないので、Jerry'sのプレハブを外してからアップロードしてください。Jerry's版とネイティブ版を使い分けたいときは、アバターを分けてアップロードします。
+Jerry's Face Tracking Templatesを、本製品と同じアバターで併用することは勧めません。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残るためです。残っているとインスペクタとビルドで警告（KxNFTM-W-27）が出ます。
+本製品はJerry'sを取り除かないので、不要ならJerry'sのプレハブを外してからアップロードしてください。Jerry's版とネイティブ版を使い分けたいときは、アバターを分けてアップロードします。
 
 ## 変わること
 
