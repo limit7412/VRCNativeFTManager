@@ -1,5 +1,7 @@
 # 開発環境とテストの実行
 
+English: [development.en.md](development.en.md)
+
 テストは `Tests/Editor` にEditModeテストとして置いている。
 Unityに依存しない判定は `Editor/Domain` に集め、テストではそこを直接検証する。
 

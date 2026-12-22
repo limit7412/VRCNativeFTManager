@@ -1,5 +1,7 @@
 # 実機確認用の道具
 
+English: [README.en.md](README.en.md)
+
 issue #2（M0 実機確認）の確認項目を、VRChat のクライアントで確かめるための道具を置く。
 フォルダ名の末尾に `~` を付けているので、Unity はこのフォルダを取り込まない。
 配布物（VPM 用 zip、booth 用 zip）にも含まれない。
