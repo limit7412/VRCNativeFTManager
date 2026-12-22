@@ -20,7 +20,7 @@ booth版は依存解決を通らないが、booth用zipにGeneratorは並べな�
 booth版でもGeneratorが無ければ困る機能は限られている。
 Setの対応表とARKit名からUE名への変換は、Generatorから移して本製品の中に持っている（`Editor/Domain/ShapeMappingTable.cs`、`Editor/Infra/UnifiedExpressionsConverter.cs`）。
 Generatorが要るのは、MMDやVRChatの表情からARKitのシェイプキーを作るときと、UE専用シェイプキーを生成するときだけである。
-その利用者は、インスペクタの「VRC ARKit BlendShape GeneratorをDL&インポートする」（`Editor/Infra/GeneratorInstaller.cs`）から最新のGeneratorを入れられる。
+その利用者は、インスペクタの「MMDのシェイプキーからシェイプキーを作る（プラグインを導入してアタッチ）」（`Editor/Infra/GeneratorInstaller.cs`）から最新のGeneratorを入れられる。このボタンは、アバターがGeneratorを必要とするときだけ出る（`GeneratorInstallPlan.DecideButton`）。UE専用シェイプキーの生成だけが目的の利用者は、Generatorを手動で取り込む。
 同梱していたころは、同梱するGeneratorの版がこのパッケージのリリースを作った時点で決まり、Generatorだけを新しくできなかった。
 
 自己更新（`Editor/Infra/SelfUpdater.cs`）は、zipの中から `VRCNativeFTManager_` で始まるunitypackageを取り込む。

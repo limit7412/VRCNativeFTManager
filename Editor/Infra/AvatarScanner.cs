@@ -37,7 +37,6 @@ namespace NativeFTManager.Infra
                 FaceEmoSuppressionNeverEngaged = suppression != null && suppression.enabled
                     && SuppressionTrigger.Build(suppression.trigger, toggles).IsNeverEngaged,
                 AutoSetShapeKeys = component.autoSetShapeKeys,
-                // Generatorの導入漏れ（W-20）はアバターの外に置いたときも知らせる
                 Generator = GeneratorAccess.IsInstalled ? GeneratorPresence.None : GeneratorPresence.NotInstalled,
                 SetUseAllTrackingKeys = component.setUseAllTrackingKeys,
                 // MA Native Facial Trackingがビルド時にオンにする分も、オンとして扱う
@@ -70,6 +69,9 @@ namespace NativeFTManager.Infra
                 facts.GeneratorSetWriteEnabled = GeneratorAccess.IsSetWriteEnabled(avatarRoot);
             }
 
+            facts.GeneratorNeeded = facts.Generator != GeneratorPresence.Present
+                                    && !HasOtherFaceTrackingSource(avatarRoot, descriptor);
+
             var ownHolders = avatarRoot.GetComponentsInChildren<Transform>(true)
                 .Where(t => t.name == GeneratedObjectsInstaller.HolderObjectName)
                 .ToArray();
@@ -97,6 +99,23 @@ namespace NativeFTManager.Infra
             facts.OtherSyncedBits = EstimateOtherSyncedBits(avatarRoot, descriptor, ownHolders, published);
 
             return facts;
+        }
+
+        /// <summary>
+        /// Generatorを使わずに顔を動かす手段がアバターにあるか。
+        /// DescriptorにBlendshapes Setがある、本製品の対応表でARKit名・UE名のシェイプキーからSetを作れる、
+        /// MA Native Facial Trackingのコンポーネントがある、のどれかで真。
+        /// MAのコンポーネントは中身を見ない。利用者がMAでFTを設定すると決めたアバターとして扱う
+        /// </summary>
+        private static bool HasOtherFaceTrackingSource(GameObject avatarRoot, VRCAvatarDescriptor descriptor)
+        {
+            if (MaNativeFtReader.Read(avatarRoot).IsPresent)
+            {
+                return true;
+            }
+
+            return FaceTrackingDescriptorAccess.ReadSets(descriptor).Count > 0
+                   || ShapeMappedSetReader.Read(descriptor) != null;
         }
 
         /// <summary>

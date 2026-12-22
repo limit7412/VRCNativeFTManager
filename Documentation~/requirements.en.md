@@ -22,7 +22,7 @@ In the VPM version, the Generator is a required dependency.
 The booth zip contains only the unitypackage of this package and does not include the Generator (see [Installation and updates](install.md), Japanese).
 
 This package looks up the Generator's types by reflection, so it still compiles and works in a project without the Generator.
-In that case, it shows a warning (KxNFTM-W-20) and grays out "Also Generate UE-only Shape Keys" in the inspector.
+In that case, it grays out "Also Generate UE-only Shape Keys" in the inspector. It also shows a warning (KxNFTM-W-20) when the avatar has no Blendshapes Set, no ARKit- or UE-named shape keys and no MA Native Facial Tracking.
 Splitting the Sets, and building a Set and "Convert ARKit to UE" described below, work without the Generator.
 The Generator row of the status shows "Not installed".
 Once the Generator is imported, the integration works with the same settings.

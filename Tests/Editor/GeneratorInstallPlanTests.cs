@@ -26,6 +26,59 @@ namespace NativeFTManager.Tests
             Assert.That(GeneratorInstallPlan.ShouldOffer(InstallLocation.Unknown, false), Is.False);
         }
 
+        [Test]
+        public void DecideButton_HidesWhenTheAvatarDoesNotNeedTheGenerator()
+        {
+            foreach (var location in new[] { InstallLocation.Booth, InstallLocation.Vpm, InstallLocation.Unknown })
+            {
+                Assert.That(
+                    GeneratorInstallPlan.DecideButton(location, false, false, false),
+                    Is.EqualTo(GeneratorButtonAction.Hidden));
+                Assert.That(
+                    GeneratorInstallPlan.DecideButton(location, true, true, false),
+                    Is.EqualTo(GeneratorButtonAction.Hidden));
+            }
+        }
+
+        [Test]
+        public void DecideButton_AttachesWhenAUsableGeneratorIsInstalled()
+        {
+            Assert.That(
+                GeneratorInstallPlan.DecideButton(InstallLocation.Booth, true, true, true),
+                Is.EqualTo(GeneratorButtonAction.Attach));
+            Assert.That(
+                GeneratorInstallPlan.DecideButton(InstallLocation.Vpm, true, true, true),
+                Is.EqualTo(GeneratorButtonAction.Attach));
+        }
+
+        [Test]
+        public void DecideButton_InstallsOnlyForBoothWithoutTheGenerator()
+        {
+            Assert.That(
+                GeneratorInstallPlan.DecideButton(InstallLocation.Booth, false, false, true),
+                Is.EqualTo(GeneratorButtonAction.InstallAndAttach));
+
+            // VPM版は依存の解決で入るはずなので取り込まない。直し方はW-20が案内する
+            Assert.That(
+                GeneratorInstallPlan.DecideButton(InstallLocation.Vpm, false, false, true),
+                Is.EqualTo(GeneratorButtonAction.Disabled));
+            Assert.That(
+                GeneratorInstallPlan.DecideButton(InstallLocation.Unknown, false, false, true),
+                Is.EqualTo(GeneratorButtonAction.Disabled));
+        }
+
+        [Test]
+        public void DecideButton_HidesWhenOnlyAnOutdatedGeneratorIsImported()
+        {
+            // 更新はこのボタンで扱わない
+            foreach (var location in new[] { InstallLocation.Booth, InstallLocation.Vpm, InstallLocation.Unknown })
+            {
+                Assert.That(
+                    GeneratorInstallPlan.DecideButton(location, false, true, true),
+                    Is.EqualTo(GeneratorButtonAction.Hidden));
+            }
+        }
+
         [TestCase("v0.2.5")]
         [TestCase("0.2.5")]
         public void AssetNames_MatchTheGeneratorRelease(string tag)

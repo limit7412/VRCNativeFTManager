@@ -25,6 +25,9 @@ namespace NativeFTManager.UseCase
             public bool UseAllTrackingKeys;
             public GeneratorPresence Generator;
             public bool GeneratorSetWriteEnabled;
+
+            /// <summary>アバターがGeneratorを必要としているか（AvatarFacts.GeneratorNeeded）</summary>
+            public bool GeneratorNeeded;
             public readonly List<Diagnostic> Diagnostics = new List<Diagnostic>();
 
             /// <summary>ビルド結果の見積もり（F-13）。アバターが無ければnull</summary>
@@ -140,6 +143,7 @@ namespace NativeFTManager.UseCase
             report.UseAllTrackingKeys = facts.DescriptorUseAllTrackingKeys;
             report.Generator = facts.Generator;
             report.GeneratorSetWriteEnabled = facts.GeneratorSetWriteEnabled;
+            report.GeneratorNeeded = facts.GeneratorNeeded;
 
             bool generatorWillWrite = facts.Generator == GeneratorPresence.Present
                                       && (component.autoSetShapeKeys
