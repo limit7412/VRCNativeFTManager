@@ -1,5 +1,7 @@
 # インストールと更新
 
+English: [install.en.md](install.en.md)
+
 Kx VRC NativeFT Managerの入れ方は3通りあり、どの経路で入れたかによって更新の手段が変わります。
 
 ## VCC/ALCOM経由（推奨）

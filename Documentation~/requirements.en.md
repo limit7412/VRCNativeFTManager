@@ -19,7 +19,7 @@ Kx VRC ARKit BlendShape Generator, which this package depends on, is supported f
 ## Kx VRC ARKit BlendShape Generator
 
 In the VPM version, the Generator is a required dependency.
-The booth zip contains only the unitypackage of this package and does not include the Generator (see [Installation and updates](install.md), Japanese).
+The booth zip contains only the unitypackage of this package and does not include the Generator (see [Installation and updates](install.en.md)).
 
 This package looks up the Generator's types by reflection, so it still compiles and works in a project without the Generator.
 In that case, it grays out "Also Generate UE-only Shape Keys" in the inspector. It also shows a warning (KxNFTM-W-20) when the avatar has no Blendshapes Set, no ARKit- or UE-named shape keys and no MA Native Facial Tracking.

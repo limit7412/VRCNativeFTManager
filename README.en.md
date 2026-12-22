@@ -21,7 +21,7 @@ How this package relates to the Generator, and the conditions for using Avatar O
 1. Add the [VPM repository](https://limit7412.github.io/vcc-vpm/) to VCC/ALCOM
 2. Add "Kx VRC NativeFT Manager" to your project
 
-Manual installation from the zip, the booth version (unitypackage), and how updates are announced and applied are described in [Installation and updates](Documentation~/install.md) (Japanese).
+Manual installation from the zip, the booth version (unitypackage), and how updates are announced and applied are described in [Installation and updates](Documentation~/install.en.md).
 
 ## Usage
 
@@ -39,13 +39,13 @@ The differences from Jerry's are in [Migrating from Jerry's](Documentation~/jerr
 ## Documentation
 
 - [Requirements and companion packages](Documentation~/requirements.en.md)
-- [Installation and updates](Documentation~/install.md) (Japanese)
+- [Installation and updates](Documentation~/install.en.md)
 - [Settings](Documentation~/settings.en.md)
 - [What happens at build time](Documentation~/build.en.md)
 - [Migrating from Jerry's](Documentation~/jerrys.en.md)
 - [Limitations and notes](Documentation~/limitations.en.md)
 
-Information for developers (development environment and tests, CI, distribution packages) starts at [Development and running tests](docs/development.md) (Japanese).
+Information for developers (development environment and tests, CI, distribution packages) starts at [Development and running tests](docs/development.en.md).
 The specification and the overall plan are in [issue #1](https://github.com/limit7412/VRCNativeFTManager/issues/1) (Japanese).
 
 ## License
