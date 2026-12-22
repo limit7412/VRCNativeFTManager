@@ -6,6 +6,7 @@ using UnityEngine;
 using nadena.dev.ndmf.ui;
 using VRC.SDK3.Avatars.Components;
 using NativeFTManager.Domain;
+using NativeFTManager.Handler;
 using NativeFTManager.Infra;
 using NativeFTManager.UseCase;
 using static NativeFTManager.Localization;
@@ -143,6 +144,31 @@ namespace NativeFTManager.Presentation
             _customCorrectionList = null;
         }
 
+        /// <summary>
+        /// アバターにManagerが複数あるとき、ビルドで使われるのがどれかを示す。
+        /// 重複は自動では消さないので、どちらを残すかを利用者が決められるようにする
+        /// </summary>
+        private void DrawDuplicateWarning()
+        {
+            if (serializedObject.isEditingMultipleObjects)
+            {
+                return;
+            }
+
+            var component = (NativeFTManagerComponent)target;
+            var primary = DuplicateComponentGuard.FindPrimaryOfDuplicates(component);
+            if (primary == null)
+            {
+                return;
+            }
+
+            EditorGUILayout.HelpBox(
+                primary == component
+                    ? S("guard.inspector.duplicate_used")
+                    : S("guard.inspector.duplicate_ignored", primary.name),
+                MessageType.Warning);
+        }
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
@@ -154,6 +180,7 @@ namespace NativeFTManager.Presentation
             UpdateNotice.Draw();
 
             EditorGUILayout.HelpBox(S("inspector.description"), MessageType.Info);
+            DrawDuplicateWarning();
 
             _report = serializedObject.isEditingMultipleObjects
                 ? null

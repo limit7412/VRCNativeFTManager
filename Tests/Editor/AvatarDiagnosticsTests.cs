@@ -146,6 +146,15 @@ namespace NativeFTManager.Tests
         }
 
         [Test]
+        public void JerrysDetected_IsWarning_NotError()
+        {
+            // Jerry'sを外すかどうかは利用者が決めるので、エラーにはしない
+            Assert.That(
+                DiagnosticCodes.GetSeverity(DiagnosticCodes.JerrysDetected),
+                Is.EqualTo(DiagnosticSeverity.Warning));
+        }
+
+        [Test]
         public void Evaluate_SyncedBitsOverTheLimit_WarnsW13()
         {
             var facts = CleanFacts();

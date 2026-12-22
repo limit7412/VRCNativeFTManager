@@ -49,8 +49,7 @@ namespace NativeFTManager.Domain
         /// <summary>分割の時点でDescriptorにSetが1つも無い</summary>
         public const string NoSets = "E-03";
 
-        /// <summary>Jerry's Face Tracking Templatesが残っている</summary>
-        public const string JerrysDetected = "E-04";
+        // E-04（Jerry'sが残っている）は警告へ下げ、W-27へ移して欠番にした。番号は使い回さない
 
         /// <summary>SDKにFace Tracking BlendshapesのState Behaviorが見つからない（M1で追加）</summary>
         public const string StateBehaviorUnavailable = "E-05";
@@ -160,6 +159,12 @@ namespace NativeFTManager.Domain
         /// </summary>
         public const string DuplicateSetNames = "W-26";
 
+        /// <summary>
+        /// Jerry's Face Tracking Templatesが残っている。
+        /// 外すかどうかは利用者が決めるので、エラーにはせず警告に留める（E-04から移した）
+        /// </summary>
+        public const string JerrysDetected = "W-27";
+
         /// <summary>SDKがFace Tracking Meshesとして扱う件数の上限（SDK 3.10.6）</summary>
         public const int FaceTrackingMeshLimit = 16;
 
@@ -171,7 +176,7 @@ namespace NativeFTManager.Domain
             {
                 { OutsideAvatar, DiagnosticSeverity.Error },
                 { NoSets, DiagnosticSeverity.NonFatal },
-                { JerrysDetected, DiagnosticSeverity.NonFatal },
+                { JerrysDetected, DiagnosticSeverity.Warning },
                 { StateBehaviorUnavailable, DiagnosticSeverity.NonFatal },
                 { KeyMismatch, DiagnosticSeverity.NonFatal },
                 { GeneratorSetWriteOff, DiagnosticSeverity.Warning },
