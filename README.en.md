@@ -33,7 +33,7 @@ A newly added component shows all the toggles in the menu and generates all the 
 The Blendshapes Sets on the Descriptor are written during the build by Kx VRC ARKit BlendShape Generator when the avatar has one. Otherwise the Sets on the Descriptor are used as they are, and when it has none, a Set is built during the build from the ARKit- or UE-named shapes of the face mesh. Avatars that already have ARKit shapes do not need Auto Fill.
 The component can also be added to an existing object (including the avatar root) with "Add Component"; its menu is then generated at build time and cannot be edited in the hierarchy (see [Expressions Menu](Documentation~/settings.en.md#expressions-menu)).
 
-Jerry's Face Tracking Templates cannot be on the same avatar. If it is still there, the inspector and the build report an error (KxNFTM-E-04), so remove its prefab before uploading.
+Using Jerry's Face Tracking Templates on the same avatar is not recommended. If it is still there, the inspector and the build show a warning (KxNFTM-W-27). This package does not remove Jerry's, so remove its prefab before uploading if you do not need it.
 The differences from Jerry's are in [Migrating from Jerry's](Documentation~/jerrys.en.md), and what the build adds to the avatar is in [What happens at build time](Documentation~/build.en.md).
 
 ## Documentation

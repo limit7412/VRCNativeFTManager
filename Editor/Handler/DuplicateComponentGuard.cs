@@ -8,21 +8,45 @@ using static NativeFTManager.Localization;
 namespace NativeFTManager.Handler
 {
     /// <summary>
-    /// 同一アバター内にNativeFTManagerComponentが複数配置された場合、
-    /// 選定ポリシーが選ぶ1つを残して自動削除するガード
+    /// 同一アバター内にNativeFTManagerComponentが複数配置された場合に警告するガード。
+    /// ビルドは選定ポリシーが選ぶ1つだけを使い、残りを無視する。
+    /// どれを残すかは利用者が決めるので、ここでは削除しない。
     /// RuntimeコンポーネントのOnValidateフック経由で呼び出される
     /// </summary>
     [InitializeOnLoad]
     internal static class DuplicateComponentGuard
     {
-        private static readonly HashSet<int> PendingRemoval = new HashSet<int>();
+        // 警告を出したコンポーネント。OnValidateは値を変えるたびに届くので、同じ重複で繰り返し出さない
+        private static readonly HashSet<int> Warned = new HashSet<int>();
 
         static DuplicateComponentGuard()
         {
-            NativeFTManagerComponent.EditorOnValidateHook = EnforceSingleComponentPerAvatar;
+            NativeFTManagerComponent.EditorOnValidateHook = WarnDuplicateComponents;
         }
 
-        private static void EnforceSingleComponentPerAvatar(NativeFTManagerComponent component)
+        /// <summary>
+        /// componentのアバターにManagerが複数あるとき、ビルドが使う1つを返す。重複が無ければnull
+        /// </summary>
+        internal static NativeFTManagerComponent FindPrimaryOfDuplicates(NativeFTManagerComponent component)
+        {
+            if (component == null)
+            {
+                return null;
+            }
+
+            var avatarRoot = FindAvatarRootForUniqueness(component);
+            if (avatarRoot == null)
+            {
+                return null;
+            }
+
+            var components = CollectComponents(avatarRoot);
+            return components.Length <= 1
+                ? null
+                : ComponentSelection.SelectPrimaryComponent(avatarRoot, components);
+        }
+
+        private static void WarnDuplicateComponents(NativeFTManagerComponent component)
         {
             if (component == null)
             {
@@ -38,56 +62,22 @@ namespace NativeFTManager.Handler
             var components = CollectComponents(avatarRoot);
             if (components.Length <= 1)
             {
-                PendingRemoval.Remove(component.GetInstanceID());
+                // 重複が解消されたら、次に重複したときにまた警告できるよう記録を消す
+                Warned.Remove(component.GetInstanceID());
                 return;
             }
 
             // OnValidateは編集されたコンポーネントにしか届かないため、
-            // 触られた側だけを見て判断すると、もう一方が残ったままになる。
-            // 触られた側が残る場合でも、漏れた側をここで削除する
-            foreach (var duplicate in ComponentSelection.SelectDuplicateComponents(avatarRoot, components))
+            // 触られた側が使われる側でも、無視される側すべてについて警告する
+            var primary = ComponentSelection.SelectPrimaryComponent(avatarRoot, components);
+            Warned.Remove(primary.GetInstanceID());
+            foreach (var ignored in ComponentSelection.SelectDuplicateComponents(avatarRoot, components))
             {
-                ScheduleRemoval(avatarRoot, duplicate);
+                if (Warned.Add(ignored.GetInstanceID()))
+                {
+                    Debug.LogWarning("[NativeFTManager] " + S("guard.log.duplicate", primary.name), ignored);
+                }
             }
-        }
-
-        private static void ScheduleRemoval(Transform avatarRoot, NativeFTManagerComponent duplicate)
-        {
-            var instanceId = duplicate.GetInstanceID();
-            if (!PendingRemoval.Add(instanceId))
-            {
-                return;
-            }
-
-            Debug.LogWarning("[NativeFTManager] " + S("guard.log.duplicate"), duplicate);
-
-            // OnValidateの最中はオブジェクトを破棄できないため、次のエディタ更新へ回す
-            EditorApplication.delayCall += () =>
-            {
-                PendingRemoval.Remove(instanceId);
-
-                if (duplicate == null || avatarRoot == null)
-                {
-                    return;
-                }
-
-                // 待っている間に構成が変わっていることがあるので、削除の直前に選び直す
-                var refreshed = CollectComponents(avatarRoot);
-                if (!ComponentSelection.SelectDuplicateComponents(avatarRoot, refreshed).Contains(duplicate))
-                {
-                    return;
-                }
-
-                Undo.DestroyObjectImmediate(duplicate);
-
-                if (!Application.isBatchMode)
-                {
-                    EditorUtility.DisplayDialog(
-                        S("dialog.title"),
-                        S("guard.dialog.duplicate_removed"),
-                        S("common.ok"));
-                }
-            };
         }
 
         private static NativeFTManagerComponent[] CollectComponents(Transform avatarRoot)

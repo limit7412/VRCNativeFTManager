@@ -49,8 +49,8 @@ namespace NativeFTManager.Handler
             component.autoSetShapeKeys = true;
 
             // 既定のトグルの構成をそのままMenu Itemにし、以後はMenu Itemの側を正にする。
-            // アバターにすでにManagerがあり、こちらが重複として消される側なら作らない。
-            // コンポーネントだけが消え、Menu Installerが残ってメニューが二重になるため
+            // アバターにすでにManagerがあり、こちらが重複としてビルドで無視される側なら作らない。
+            // 無視されるのはコンポーネントだけで、Menu InstallerはMAが組み込むのでメニューが二重になるため
             var duplicates = ComponentSelection.SelectDuplicateComponents(
                 searchRoot.transform, ComponentSelection.CollectComponents(searchRoot));
             if (!duplicates.Contains(component))

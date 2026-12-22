@@ -336,7 +336,9 @@ namespace NativeFTManager.Infra
         }
 
         /// <summary>
-        /// アバター内のGenerator。Generator自身の重複排除で1つに絞られている前提で、最初の1つを使う
+        /// アバター内のGenerator。複数あるときは、Generatorがビルドで使うものと同じ規則で選ぶ
+        /// （アバタールートに付いたものを優先し、無ければ最初の1つ）。
+        /// Generatorは重複を警告するだけで消さないので、違う1つを選ぶと設定が反映されない
         /// </summary>
         private static Component Find(GameObject avatarRoot)
         {
@@ -345,8 +347,11 @@ namespace NativeFTManager.Infra
                 return null;
             }
 
-            return avatarRoot.GetComponentsInChildren(_componentType, true)
-                .FirstOrDefault(component => component != null);
+            var generators = avatarRoot.GetComponentsInChildren(_componentType, true)
+                .Where(component => component != null)
+                .ToArray();
+            return generators.FirstOrDefault(component => component.transform == avatarRoot.transform)
+                ?? generators.FirstOrDefault();
         }
 
         /// <summary>

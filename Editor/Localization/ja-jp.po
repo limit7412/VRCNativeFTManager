@@ -22,12 +22,15 @@ msgstr "Kx VRC NativeFT Managerが複数あります"
 msgid "warning.duplicate_component:description"
 msgstr "{0}の設定だけを使い、残りは無視しました。"
 
-# 重複コンポーネントの自動排除
+# 重複コンポーネントの警告
 msgid "guard.log.duplicate"
-msgstr "1つのアバターにKx VRC NativeFT Managerを複数追加できません。重複しているコンポーネントを削除します。"
+msgstr "1つのアバターにKx VRC NativeFT Managerが複数あります。ビルドでは「{0}」の設定だけを使い、このコンポーネントは無視します。不要なものを削除してください。"
 
-msgid "guard.dialog.duplicate_removed"
-msgstr "1つのアバターにKx VRC NativeFT Managerは1つだけ置けるため、重複していたコンポーネントを削除しました。"
+msgid "guard.inspector.duplicate_used"
+msgstr "このアバターにはKx VRC NativeFT Managerが複数あります。ビルドではこのコンポーネントの設定だけを使い、ほかは無視します。不要なものを削除してください。"
+
+msgid "guard.inspector.duplicate_ignored"
+msgstr "このアバターにはKx VRC NativeFT Managerが複数あります。ビルドでは「{0}」の設定だけを使い、このコンポーネントは無視します。不要なものを削除してください。"
 
 # インスペクタ
 msgid "inspector.description"
@@ -283,11 +286,11 @@ msgstr "[KxNFTM-E-03] Blendshapes Setがありません"
 msgid "diag.E-03:description"
 msgstr "DescriptorにBlendshapes Setが1つも無いため、フェイストラッキングは動きません。「シェイプキーを自動でセット」がオンなら、アバターにKx VRC ARKit BlendShape Generatorのコンポーネントがあればその書くSetを使い、無ければプロジェクトのGenerator（0.2.3以降）の対応表でFace Tracking Meshes（空ならリップシンクのメッシュ）のシェイプからSetを作ります。オフにしているならオンにしてください。オンでもこの表示が出るときは割り当てられるシェイプが無いので、Descriptorのオートフィルか手入力でSetを作ってください。"
 
-msgid "diag.E-04"
-msgstr "[KxNFTM-E-04] Jerry's Face Tracking Templatesが残っています"
+msgid "diag.W-27"
+msgstr "[KxNFTM-W-27] Jerry's Face Tracking Templatesが残っています"
 
-msgid "diag.E-04:description"
-msgstr "ネイティブフェイストラッキングとは同じアバターで共存できません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでMA_EyeRotationがネイティブの視線を止めることもあります。Jerry'sをアバターから外してください。"
+msgid "diag.W-27:description"
+msgstr "ネイティブフェイストラッキングと同じアバターでの併用は勧めません（検出: {0}）。Use All Tracking KeysのアバターではJerry'sが動かず、同期bitだけが残ります。保存されたEyeTrackingActiveでMA_EyeRotationがネイティブの視線を止めることもあります。本製品はJerry'sを取り除かないので、不要ならアバターから外してください。"
 
 msgid "diag.E-05"
 msgstr "[KxNFTM-E-05] トグルのState Behaviorが見つかりません"
