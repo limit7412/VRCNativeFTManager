@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Kx VRC NativeFT Manager">
+  <!-- 検出の枠に入った顔。図柄は docs/icons~/src/face_tracking_menu.svg を元にしている。 -->
+  <rect x="15.36" y="15.36" width="225.28" height="225.28" rx="51.2" fill="#1f232b"/>
+  <g fill="none" stroke="#5aa9ff" stroke-width="20.48" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M56 92V72a16 16 0 0 1 16-16h20M164 56h20a16 16 0 0 1 16 16v20M200 164v20a16 16 0 0 1-16 16h-20M92 200H72a16 16 0 0 1-16-16v-20"/>
+    <path d="M92 146q36 36 72 0"/>
+  </g>
+  <circle cx="100" cy="108" r="14" fill="#5aa9ff"/>
+  <circle cx="156" cy="108" r="14" fill="#5aa9ff"/>
+</svg>

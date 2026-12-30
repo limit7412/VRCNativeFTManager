@@ -1,3 +1,5 @@
+<img src="docs/logo~/logo.svg" alt="Kx VRC NativeFT Manager のロゴ" width="96" height="96">
+
 # Kx VRC NativeFT Manager
 
 VRChatのネイティブFace Tracking向けに、Jerry's Templates相当のトグルと表情補正をEXメニューから操作できるようにするNDMFプラグインです。
