@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo~/logo-dark.svg">
+  <img src="docs/logo~/logo-light.svg" alt="Kx VRC NativeFT Manager logo" width="96" height="96">
+</picture>
+
 # Kx VRC NativeFT Manager
 
 An NDMF plugin that brings Jerry's Templates style toggles and expression corrections, operated from the Expressions Menu, to avatars that use VRChat's native Face Tracking.
