@@ -1,4 +1,7 @@
-<img src="docs/logo~/logo.svg" alt="Kx VRC NativeFT Manager logo" width="96" height="96">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/logo~/logo-dark.svg">
+  <img src="docs/logo~/logo-light.svg" alt="Kx VRC NativeFT Manager logo" width="96" height="96">
+</picture>
 
 # Kx VRC NativeFT Manager
 
